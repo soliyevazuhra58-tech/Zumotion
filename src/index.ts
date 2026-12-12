@@ -15,3 +15,5 @@ export { createTimeline, type Timeline, type TimelineScene } from "./timeline.js
 
 export { registerPlugin, unregisterPlugin, getPlugin, listPlugins, resolvePreset, resolvePluginEasing, type ZumotionPlugin, type EasingFunction, type AnimationPreset, type AnimationPresetOptions } from "./plugins.js";
 export { animationPresets, createPresetAnimation, loadStandardLibrary } from "./standard-library.js";
+
+export { compileScript, runScript, type ScriptResult } from "./scripting.js";
