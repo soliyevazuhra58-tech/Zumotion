@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { compileScript, runScript } from "../src/scripting.js";
 
 describe("Zumotion scripting language", () => {
-  it("supports variables, constants, arithmetic and expressions", () => {
-    const result = runScript(`let count = 2; const total = count * 4 + 1; count = total;`);
-    expect(result.value).toBeUndefined();
+  it("supports variables, constants, arrays, objects and expressions", () => {
+    const result = runScript(`let count = 2; const values = [1, 2, 3]; let state = { total: count * 4 + values[2] }; state.total = state.total + 1; return state.total;`);
+    expect(result.value).toBe(12);
   });
   it("supports functions and reusable components", () => {
-    const result = runScript(`fn double(x) { return x * 2; } component Label(text) { return { caption: text }; } let answer = double(21); let card = Label("Hello");`);
-    expect(result.value).toBeUndefined();
+    const result = runScript(`fn double(x) { return x * 2; } component Label(text) { return { caption: text }; } let answer = double(21); let card = Label("Hello"); return [answer, card.value.caption];`);
+    expect(result.value).toEqual([42, "Hello"]);
   });
   it("supports conditions and for loops", () => {
     const result = runScript(`let sum = 0; for (n in [1, 2, 3, 4]) { if (n > 2) { sum = sum + n; } } return sum;`);
