@@ -6,7 +6,7 @@
 
 ## Project status
 
-Zumotion is in early development. Version **0.3.0** includes a lexer, parser, semantic validation, an animation engine and an SVG scene renderer for text, shapes and images. Video encoding is not implemented yet.
+Zumotion is in early development. Version **0.4.0** includes a lexer, parser, semantic validation, an animation engine, an SVG scene renderer and an FFmpeg-based video export pipeline.
 
 ## Example
 
