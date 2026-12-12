@@ -13,8 +13,8 @@ scene "Intro" {
     position: center
     size: 72
     animate {
-      opacity: 0 -> 1
-      y: 100 -> 0
+      opacity: 0 to 1
+      y: 100 to 0
       duration: 1s
       easing: ease-out
     }
@@ -33,7 +33,7 @@ describe("Zumotion lexer", () => {
     expect(tokens.at(-1)?.type).toBe("eof");
   });
   it("recognizes animation arrows", () => {
-    expect(tokenize("opacity: 0 -> 1").map((token) => token.type)).toContain("arrow");
+    expect(tokenize("opacity: 0 to 1").map((token) => token.type)).toContain("arrow");
   });
   it("reports unterminated strings with a source location", () => {
     expect(() => tokenize('project "broken')).toThrow(/Unterminated string/);
@@ -57,7 +57,7 @@ export { format: "mp4" }`;
     expect(() => compile(noScene)).toThrow(/at least one scene/);
   });
   it("rejects animation declarations without an arrow", () => {
-    expect(() => compile(source.replace("opacity: 0 -> 1", "opacity: 0"))).toThrow(/Expected "->"/);
+    expect(() => compile(source.replace("opacity: 0 to 1", "opacity: 0"))).toThrow(/Expected "->"/);
   });
   it("reports semantic problems", () => {
     const invalid = source.replace("width: 1920", "width: -1").replace("ease-out", "super-fast");
