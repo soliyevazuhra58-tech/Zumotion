@@ -1,0 +1,30 @@
+project "Kinetic Typography"
+
+settings {
+    width: 1920
+    height: 1080
+    fps: 60
+    duration: 4s
+    background: "#17121F"
+}
+
+scene "Title" {
+    text "MAKE IT MOVE" as title {
+        position: center
+        font: "Inter"
+        size: 112
+        color: "#F8F5FF"
+
+        animate {
+            opacity: 0 to 1
+            y: 120 to 0
+            duration: 1.2s
+            easing: ease-out
+        }
+    }
+}
+
+export {
+    format: "mp4"
+    output: "kinetic-typography.mp4"
+}
