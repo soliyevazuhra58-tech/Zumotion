@@ -1,4 +1,5 @@
 import { ProjectNode, Value } from "./ast.js";
+import { hasEasing } from "./plugins.js";
 
 export class ZumotionSemanticError extends Error {
   constructor(public readonly diagnostics: string[]) {
@@ -101,7 +102,7 @@ export function validate(project: ProjectNode): string[] {
         if (animation.delay !== undefined && (!Number.isFinite(animation.delay) || animation.delay < 0)) errors.push(`Animation delay on "${element.name}" must be zero or greater.`);
         if (animation.repeat !== undefined && animation.repeat !== "infinite" && (!Number.isInteger(animation.repeat) || animation.repeat < 1)) errors.push(`Animation repeat on "${element.name}" must be a positive integer or infinite.`);
         if (animation.direction !== undefined && !["normal", "reverse", "alternate", "alternate-reverse"].includes(animation.direction)) errors.push(`Unknown animation direction "${animation.direction}".`);
-        if (!easings.has(animation.easing)) errors.push(`Unknown easing "${animation.easing}".`);
+        if (!easings.has(animation.easing) && !hasEasing(animation.easing)) errors.push(`Unknown easing "${animation.easing}".`);
         checkDuplicates(animation.tracks.map((track) => track.property), `animation track on "${element.name}"`, errors);
         for (const track of animation.tracks) {
           if (!allowed.has(track.property)) errors.push(`Property "${track.property}" cannot be animated on "${element.elementType}" element.`);
