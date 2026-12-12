@@ -1,0 +1,136 @@
+import { AnimationNode, ElementNode, ProjectNode, PropertyNode, SceneNode, Value } from "./ast.js";
+import { Token, ZumotionSyntaxError } from "./token.js";
+
+class Parser {
+  private current = 0;
+
+  constructor(private readonly tokens: Token[]) {}
+
+  parse(): ProjectNode {
+    this.consumeKeyword("project");
+    const name = this.consume("string", "Expected a project name.");
+    const settings = this.parsePropertyBlockAfterKeyword("settings");
+    const scenes: SceneNode[] = [];
+    while (this.checkKeyword("scene")) scenes.push(this.parseScene());
+    const exports = this.parsePropertyBlockAfterKeyword("export");
+    this.consume("eof", "Unexpected content after export block.");
+    if (scenes.length === 0) this.error("A project must contain at least one scene.");
+    return { type: "Project", name: name.value, settings, scenes, exports };
+  }
+
+  private parseScene(): SceneNode {
+    this.consumeKeyword("scene");
+    const name = this.consume("string", "Expected a scene name.");
+    this.consume("leftBrace", 'Expected "{" after scene name.');
+    const elements: ElementNode[] = [];
+    while (!this.check("rightBrace") && !this.check("eof")) elements.push(this.parseElement());
+    this.consume("rightBrace", 'Expected "}" to close scene.');
+    return { type: "Scene", name: name.value, elements };
+  }
+
+  private parseElement(): ElementNode {
+    const typeToken = this.consume("identifier", "Expected an element: text, shape, image, video or audio.");
+    const elementType = typeToken.value;
+    if (!["text", "shape", "image", "video", "audio"].includes(elementType)) {
+      this.errorAt(typeToken, `Unknown element type "${elementType}".`);
+    }
+
+    let source: string | undefined;
+    let shape: string | undefined;
+    if (elementType === "text" || elementType === "image" || elementType === "video" || elementType === "audio") {
+      source = this.consume("string", `Expected a quoted value after ${elementType}.`).value;
+    } else {
+      shape = this.consume("identifier", "Expected a shape name after shape.").value;
+    }
+
+    this.consumeKeyword("as");
+    const name = this.consume("identifier", "Expected an element name after as.").value;
+    this.consume("leftBrace", 'Expected "{" to start element properties.');
+
+    const properties: PropertyNode[] = [];
+    const animations: AnimationNode[] = [];
+    while (!this.check("rightBrace") && !this.check("eof")) {
+      if (this.checkKeyword("animate")) animations.push(this.parseAnimation());
+      else properties.push(this.parseProperty());
+    }
+    this.consume("rightBrace", 'Expected "}" to close element.');
+    return {
+      type: "Element",
+      elementType: elementType as ElementNode["elementType"],
+      source,
+      shape,
+      name,
+      properties,
+      animations
+    };
+  }
+
+  private parseAnimation(): AnimationNode {
+    this.consumeKeyword("animate");
+    this.consume("leftBrace", 'Expected "{" after animate.');
+    const properties: PropertyNode[] = [];
+    while (!this.check("rightBrace") && !this.check("eof")) properties.push(this.parseProperty());
+    this.consume("rightBrace", 'Expected "}" to close animate block.');
+    return { type: "Animation", properties };
+  }
+
+  private parsePropertyBlockAfterKeyword(keyword: string): PropertyNode[] {
+    this.consumeKeyword(keyword);
+    this.consume("leftBrace", `Expected "{" after ${keyword}.`);
+    const properties: PropertyNode[] = [];
+    while (!this.check("rightBrace") && !this.check("eof")) properties.push(this.parseProperty());
+    this.consume("rightBrace", `Expected "}" to close ${keyword} block.`);
+    return properties;
+  }
+
+  private parseProperty(): PropertyNode {
+    const name = this.consume("identifier", "Expected a property name.");
+    this.consume("colon", 'Expected ":" after property name.');
+    const token = this.advance();
+    let value: Value;
+    switch (token.type) {
+      case "string": value = { kind: "string", value: token.value }; break;
+      case "number": value = { kind: "number", value: Number(token.value) }; break;
+      case "duration": value = { kind: "duration", value: Number(token.value.slice(0, -1)) }; break;
+      case "color": value = { kind: "color", value: token.value }; break;
+      case "identifier": value = { kind: "identifier", value: token.value }; break;
+      default: this.errorAt(token, "Expected a property value.");
+    }
+    if (this.match("comma")) { /* optional trailing comma */ }
+    return { type: "Property", name: name.value, value: value! };
+  }
+
+  private consumeKeyword(keyword: string): Token {
+    if (!this.checkKeyword(keyword)) this.error(`Expected "${keyword}".`);
+    return this.advance();
+  }
+  private checkKeyword(keyword: string): boolean {
+    return this.check("identifier") && this.peek().value === keyword;
+  }
+  private consume(type: Token["type"], message: string): Token {
+    if (this.check(type)) return this.advance();
+    this.error(message);
+  }
+  private check(type: Token["type"]): boolean { return this.peek().type === type; }
+  private match(type: Token["type"]): boolean {
+    if (!this.check(type)) return false;
+    this.advance();
+    return true;
+  }
+  private advance(): Token {
+    if (!this.check("eof")) this.current++;
+    return this.tokens[this.current - 1] ?? this.tokens[this.current]!;
+  }
+  private peek(): Token { return this.tokens[this.current]!; }
+  private error(message: string): never {
+    const token = this.peek();
+    throw new ZumotionSyntaxError(message, token.line, token.column);
+  }
+  private errorAt(token: Token, message: string): never {
+    throw new ZumotionSyntaxError(message, token.line, token.column);
+  }
+}
+
+export function parse(tokens: Token[]): ProjectNode {
+  return new Parser(tokens).parse();
+}
