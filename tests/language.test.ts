@@ -50,6 +50,17 @@ describe("Zumotion parser and compiler", () => {
     expect(ast.scenes[0]?.elements[0]?.animations[0]?.tracks).toHaveLength(2);
     expect(ast.scenes[0]?.elements[0]?.animations[0]?.duration).toBe(1);
   });
+  it("parses delay, repeat and animation direction controls", () => {
+    const advanced = source.replace("duration: 1s", "duration: 1s\\n      delay: 0.5s\\n      repeat: 3\\n      direction: alternate");
+    const animation = compile(advanced).scenes[0]!.elements[0]!.animations[0]!;
+    expect(animation.delay).toBe(0.5);
+    expect(animation.repeat).toBe(3);
+    expect(animation.direction).toBe("alternate");
+  });
+  it("accepts infinite animation repetition", () => {
+    const animation = compile(source.replace("duration: 1s", "duration: 1s\\n      repeat: infinite")).scenes[0]!.elements[0]!.animations[0]!;
+    expect(animation.repeat).toBe("infinite");
+  });
   it("rejects projects without a scene", () => {
     const noScene = `project "Empty"
 settings { width: 100 height: 100 fps: 30 duration: 2s }
