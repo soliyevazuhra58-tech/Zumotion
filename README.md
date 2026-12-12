@@ -164,3 +164,36 @@ animate {
 - Keyframe times must be unique and fall within the animation duration.
 - Existing delay, repeat and direction settings also apply to keyframe animations.
 - The original `property: from to to` track syntax remains supported.
+
+
+## Camera and visual effects
+
+A scene can define one camera block. Camera coordinates offset the scene view; zoom scales around the composition center and rotation turns the view:
+
+```zumotion
+scene "Camera Shot" {
+  camera {
+    x: 20
+    y: -10
+    zoom: 1.25
+    rotation: 4
+  }
+
+  shape rect as card {
+    x: 300
+    y: 200
+    width: 400
+    height: 220
+    blur: 2
+    brightness: 1.1
+    contrast: 1.2
+    saturation: 0.9
+    shadowBlur: 12
+    shadowX: 0
+    shadowY: 6
+    shadowColor: "#000000"
+  }
+}
+```
+
+Supported element effects: `blur`, `brightness`, `contrast`, `saturation`, `shadowBlur`, `shadowX`, `shadowY` and `shadowColor`. Camera properties: `x`, `y`, `zoom` and `rotation`.
