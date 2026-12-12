@@ -1,0 +1,30 @@
+project "Social Media Intro"
+
+settings {
+    width: 1080
+    height: 1920
+    fps: 30
+    duration: 5s
+    background: "#111827"
+}
+
+scene "Intro" {
+    text "FOLLOW FOR MORE" as headline {
+        position: center
+        font: "Inter"
+        size: 76
+        color: "#FFFFFF"
+
+        animate {
+            opacity: 0 to 1
+            y: 90 to 0
+            duration: 0.9s
+            easing: ease-out
+        }
+    }
+}
+
+export {
+    format: "mp4"
+    output: "social-intro.mp4"
+}
