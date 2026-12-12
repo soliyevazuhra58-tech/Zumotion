@@ -32,5 +32,27 @@
   },
   "dependencies": {
     "sharp": "^0.34.5"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soliyevazuhra58-tech/Zumotion.git"
+  },
+  "homepage": "https://github.com/soliyevazuhra58-tech/Zumotion#readme",
+  "bugs": {
+    "url": "https://github.com/soliyevazuhra58-tech/Zumotion/issues"
   }
 }
