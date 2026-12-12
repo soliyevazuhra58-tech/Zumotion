@@ -1,12 +1,12 @@
 # Zumotion
 
-**Zumotion** is an easy-to-read programming language for motion graphics and video projects.
+**Zumotion** is a readable programming language for motion graphics and video projects.
 
 > Motion. Made Simple.
 
 ## Project status
 
-Zumotion is in early development. Version **0.1.0** provides the first lexer, parser, AST and command-line syntax check. It does not render video yet.
+Zumotion is in early development. Version **0.2.0** includes a lexer, parser, typed animation tracks, semantic validation and a command-line syntax checker. Video rendering is not implemented yet.
 
 ## Example
 
@@ -29,8 +29,8 @@ scene "Intro" {
         color: "#FFFFFF"
 
         animate {
-            opacity: 0
-            y: 100
+            opacity: 0 -> 1
+            y: 100 -> 0
             duration: 1s
             easing: ease-out
         }
@@ -43,49 +43,39 @@ export {
 }
 ```
 
-## Syntax overview
+## Language rules
 
-- `project "Name"` declares the project.
-- `settings { ... }` configures the composition.
-- `scene "Name" { ... }` groups visual elements.
-- `text`, `shape`, `image`, `video`, and `audio` declare elements.
-- `as name` assigns an element identifier.
-- `animate { ... }` declares animation properties.
-- `export { ... }` describes the intended output.
-- `// comment` starts a single-line comment.
+- A project has one `settings` block, one or more `scene` blocks, and one `export` block.
+- Elements use `text`, `shape`, `image`, `video`, or `audio`, followed by `as name`.
+- Properties always use `name: value`.
+- Animation tracks use `property: start -> end`.
+- Every animation requires a positive `duration`, such as `1s`.
+- Easing: `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `back-out`, `bounce-out`, `elastic-out`.
+- Comments begin with `//`.
 
-Properties use the consistent `name: value` form. Durations use seconds, for example `1.5s`.
-
-## Install and run locally
+## Install and run
 
 Requires Node.js 20 or newer.
 
 ```bash
 npm install
 npm run build
+npm test
 node dist/cli.js examples/hello.zum
-```
-
-During development:
-
-```bash
-npm run dev -- examples/hello.zum
 ```
 
 ## Current limitations
 
-- The parser builds an AST; it does not render frames or export MP4.
-- Animation blocks currently parse property declarations; keyframe semantics will be added in a later version.
-- Semantic validation (unknown properties, duplicate names, invalid dimensions) is not implemented yet.
+The compiler validates syntax and selected semantic rules but does not render frames or export media. Timeline scheduling, frame evaluation and rendering are planned next.
 
 ## Roadmap
 
 - [x] Lexer and source locations
 - [x] Parser and AST
 - [x] CLI syntax inspection
-- [ ] Semantic validation and useful diagnostics
-- [ ] Animation/keyframe model
-- [ ] Frame runtime
+- [x] Semantic validation
+- [x] Animation track syntax
+- [ ] Timeline and frame evaluation
 - [ ] Renderer and video export
 
 ## License
