@@ -1,7 +1,6 @@
-import type { AnimationNode, Value } from "./ast.js";
+import type { AnimationNode } from "./ast.js";
 import { registerPlugin, type AnimationPreset, type AnimationPresetOptions } from "./plugins.js";
 
-function number(value: number): Value { return { kind: "number", value }; }
 function createPreset(property: string, from: number, to: number, defaults: { duration: number; easing: string }): AnimationPreset {
   return (options: AnimationPresetOptions = {}): AnimationNode => ({
     type: "Animation",
