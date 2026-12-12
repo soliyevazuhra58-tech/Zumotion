@@ -306,3 +306,59 @@ scene "Graphics" {
 - `preserveAspectRatio`: SVG image fitting mode, such as `xMidYMid meet` or `xMidYMid slice`.
 - Text supports `font`, `weight`, `letterSpacing` and `lineHeight`.
 - Referenced image files are embedded by URL/path in the SVG; the renderer does not yet bundle or copy external assets.
+
+
+## Plugin system
+
+Zumotion exposes a small plugin API for reusable easing curves and animation presets. Plugins are registered in JavaScript/TypeScript and can be shared as npm packages:
+
+```ts
+import { registerPlugin } from "zumotion";
+
+registerPlugin({
+  name: "my-motion-pack",
+  version: "1.0.0",
+  easings: {
+    "smooth-step": (t) => t * t * (3 - 2 * t),
+  },
+  presets: {
+    gentleFade: (options = {}) => ({
+      type: "Animation",
+      tracks: [{
+        type: "AnimationTrack",
+        property: "opacity",
+        from: { kind: "number", value: 0 },
+        to: { kind: "number", value: 1 },
+      }],
+      duration: options.duration ?? 1,
+      easing: options.easing ?? "smooth-step",
+      delay: options.delay ?? 0,
+      repeat: options.repeat ?? 1,
+    }),
+  },
+});
+```
+
+Plugin API:
+
+- `registerPlugin(plugin)`: register a uniquely named plugin with a semantic version.
+- `unregisterPlugin(name)`: remove a plugin.
+- `getPlugin(name)` and `listPlugins()`: inspect registered plugins.
+- `resolvePreset(name, options)`: create an animation from a registered preset.
+- Plugin easing curves are available to the animation evaluator and semantic validator after registration.
+
+## Standard animation library
+
+Load the built-in preset pack once, then create reusable animation nodes:
+
+```ts
+import { loadStandardLibrary, createPresetAnimation } from "zumotion";
+
+loadStandardLibrary();
+const intro = createPresetAnimation("fadeIn", { duration: 1, delay: 0.2 });
+const entrance = createPresetAnimation("slideInLeft");
+```
+
+Built-in presets: `fadeIn`, `fadeOut`, `slideInLeft`, `slideInRight`, `slideInUp`, `popIn`, `zoomIn` and `pulse`. Presets return normal Zumotion animation nodes, so they can be attached to elements or combined by applications using the public AST API.
+
+The plugin API currently runs in the host JavaScript/TypeScript environment; it does not execute arbitrary plugin code embedded in untrusted `.zum` files.
