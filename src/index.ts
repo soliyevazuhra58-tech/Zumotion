@@ -12,3 +12,6 @@ import { assertValid } from "./semantic.js";
 export function compile(source: string) { return assertValid(parse(tokenize(source))); }
 
 export { createTimeline, type Timeline, type TimelineScene } from "./timeline.js";
+
+export { registerPlugin, unregisterPlugin, getPlugin, listPlugins, resolvePreset, resolvePluginEasing, type ZumotionPlugin, type EasingFunction, type AnimationPreset, type AnimationPresetOptions } from "./plugins.js";
+export { animationPresets, createPresetAnimation, loadStandardLibrary } from "./standard-library.js";
