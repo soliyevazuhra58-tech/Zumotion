@@ -16,8 +16,8 @@ scene "Intro" {
         color: "#FFFFFF"
 
         animate {
-            opacity: 0 -> 1
-            y: 100 -> 0
+            opacity: 0 to 1
+            y: 100 to 0
             duration: 1s
             easing: ease-out
         }
