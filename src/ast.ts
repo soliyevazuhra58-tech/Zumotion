@@ -1,0 +1,43 @@
+export type Value =
+  | { kind: "string"; value: string }
+  | { kind: "number"; value: number }
+  | { kind: "duration"; value: number }
+  | { kind: "color"; value: string }
+  | { kind: "identifier"; value: string };
+
+export interface PropertyNode {
+  type: "Property";
+  name: string;
+  value: Value;
+}
+
+export interface AnimationNode {
+  type: "Animation";
+  properties: PropertyNode[];
+}
+
+export interface ElementNode {
+  type: "Element";
+  elementType: "text" | "shape" | "image" | "video" | "audio";
+  source?: string;
+  shape?: string;
+  name: string;
+  properties: PropertyNode[];
+  animations: AnimationNode[];
+}
+
+export interface SceneNode {
+  type: "Scene";
+  name: string;
+  elements: ElementNode[];
+}
+
+export interface ProjectNode {
+  type: "Project";
+  name: string;
+  settings: PropertyNode[];
+  scenes: SceneNode[];
+  exports: PropertyNode[];
+}
+
+export type ASTNode = ProjectNode;
