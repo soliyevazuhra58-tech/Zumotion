@@ -355,3 +355,14 @@ const entrance = createPresetAnimation("slideInLeft");
 Built-in presets: `fadeIn`, `fadeOut`, `slideInLeft`, `slideInRight`, `slideInUp`, `popIn`, `zoomIn` and `pulse`. Presets return normal Zumotion animation nodes, so they can be attached to elements or combined by applications using the public AST API.
 
 The plugin API currently runs in the host JavaScript/TypeScript environment; it does not execute arbitrary plugin code embedded in untrusted `.zum` files.
+
+
+## Documentation, examples, and templates
+
+- [Documentation](docs/README.md) — getting started, language reference, and CLI guide.
+- [Examples](examples/) — runnable `.zum` motion-graphics projects, including kinetic typography and a brand intro.
+- [Templates](templates/README.md) — starter projects for blank compositions and social-media intros.
+
+## Other language integrations
+
+The compiler and renderer are currently implemented in TypeScript. The [Python, Rust, and C++ integration examples](integrations/README.md) demonstrate how to call the existing Zumotion CLI from those languages. They are CLI bridges, not separate native compilers or rendering engines.
