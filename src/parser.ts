@@ -68,7 +68,8 @@ class Parser {
         if (from.kind !== "identifier") this.errorAt(this.tokens[this.current - 1]!, "Easing must be a named value.");
         easing = from.value;
       } else {
-        this.consume("arrow", 'Expected "->" between animation start and end values.');
+        const separator = this.consume("identifier", 'Expected "to" between animation start and end values.');
+        if (separator.value !== "to") this.errorAt(separator, 'Expected "to" between animation start and end values.');
         const to = this.parseValue();
         tracks.push({ type: "AnimationTrack", property: name.value, from, to });
       }
