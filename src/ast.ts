@@ -17,6 +17,6 @@ export interface ElementNode {
   properties: PropertyNode[];
   animations: AnimationNode[];
 }
-export interface SceneNode { type: "Scene"; name: string; elements: ElementNode[]; }
+export interface SceneNode { type: "Scene"; name: string; elements: ElementNode[]; start?: number; duration?: number; }
 export interface ProjectNode { type: "Project"; name: string; settings: PropertyNode[]; scenes: SceneNode[]; exports: PropertyNode[]; }
 export type ASTNode = ProjectNode;
