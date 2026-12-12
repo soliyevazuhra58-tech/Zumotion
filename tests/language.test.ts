@@ -74,6 +74,30 @@ describe("Zumotion parser and compiler", () => {
     const animation = compile(source.replace("duration: 1s", "duration: 1s\n      repeat: infinite")).scenes[0]!.elements[0]!.animations[0]!;
     expect(animation.repeat).toBe("infinite");
   });
+  it("parses project audio tracks and their controls", () => {
+    const withAudio = source.replace('scene "Intro"', `audio "music.mp3" as soundtrack {
+  start: 0.5s
+  duration: 4s
+  volume: 0.7
+  fadeIn: 1s
+  fadeOut: 0.5s
+}
+scene "Intro"`);
+    const track = compile(withAudio).audio[0]!;
+    expect(track.source).toBe("music.mp3");
+    expect(track.name).toBe("soundtrack");
+    expect(track.properties.map((property) => property.name)).toEqual(["start", "duration", "volume", "fadeIn", "fadeOut"]);
+  });
+  it("rejects invalid audio volume and fade lengths", () => {
+    const invalid = source.replace('scene "Intro"', `audio "music.mp3" as soundtrack {
+  duration: 2s
+  volume: 1.5
+  fadeIn: 3s
+}
+scene "Intro"`);
+    expect(() => compile(invalid)).toThrow(/volume/);
+    expect(() => compile(invalid)).toThrow(/fadeIn/);
+  });
   it("rejects projects without a scene", () => {
     const noScene = `project "Empty"
 settings { width: 100 height: 100 fps: 30 duration: 2s }
