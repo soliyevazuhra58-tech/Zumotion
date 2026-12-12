@@ -60,7 +60,10 @@ export function validate(project: ProjectNode): string[] {
         if (!allowed.has(property.name)) errors.push(`Unknown property "${property.name}" on ${element.elementType} element "${element.name}".`);
       }
       for (const animation of element.animations) {
-        if (animation.duration <= 0) errors.push(`Animation on "${element.name}" must have a positive duration.`);
+        if (!Number.isFinite(animation.duration) || animation.duration <= 0) errors.push(`Animation on "${element.name}" must have a positive duration.`);
+        if (animation.delay !== undefined && (!Number.isFinite(animation.delay) || animation.delay < 0)) errors.push(`Animation delay on "${element.name}" must be zero or greater.`);
+        if (animation.repeat !== undefined && animation.repeat !== "infinite" && (!Number.isInteger(animation.repeat) || animation.repeat < 1)) errors.push(`Animation repeat on "${element.name}" must be a positive integer or infinite.`);
+        if (animation.direction !== undefined && !["normal", "reverse", "alternate", "alternate-reverse"].includes(animation.direction)) errors.push(`Unknown animation direction "${animation.direction}".`);
         if (!easings.has(animation.easing)) errors.push(`Unknown easing "${animation.easing}".`);
         checkDuplicates(animation.tracks.map((track) => track.property), `animation track on "${element.name}"`, errors);
         for (const track of animation.tracks) {
