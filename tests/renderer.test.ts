@@ -59,6 +59,25 @@ describe("SVG scene renderer", () => {
     expect(svg).toContain('<feGaussianBlur stdDeviation="4"');
     expect(svg).toContain('<feDropShadow');
   });
+  it("renders gradient fills, strokes and rounded image clipping", () => {
+    const graphics = compile([
+      'project "Graphics"',
+      'settings { width: 800 height: 600 fps: 30 duration: 2s }',
+      'scene "Design" {',
+      'shape rect as panel { width: 400 height: 240 fill: "linear-gradient(#6C5CE7, #00CEC9)" stroke: "#FFFFFF" strokeWidth: 3 }',
+      'image "photo.png" as portrait { width: 160 height: 160 clipRadius: 24 preserveAspectRatio: "xMidYMid slice" }',
+      'text "Studio" as label { font: "Inter" weight: "700" size: 48 letterSpacing: 2 lineHeight: 1.3 }',
+      '}',
+      'export { format: "png" }',
+    ].join("\\n"));
+    const svg = renderSceneSvg(graphics);
+    expect(svg).toContain('<linearGradient id="gradient-panel"');
+    expect(svg).toContain('fill="url(#gradient-panel)"');
+    expect(svg).toContain('stroke="#FFFFFF" stroke-width="3"');
+    expect(svg).toContain('<clipPath id="clip-portrait"');
+    expect(svg).toContain('preserveAspectRatio="xMidYMid slice"');
+    expect(svg).toContain('letter-spacing="2"');
+  });
   it("rejects invalid render timestamps", () => {
     expect(() => renderSceneSvg(project, { time: -1 })).toThrow(/non-negative/);
   });
