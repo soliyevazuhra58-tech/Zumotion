@@ -72,10 +72,37 @@ export async function exportVideo(project: ProjectNode, options: ExportOptions =
       options.onProgress?.(frame + 1, config.frames);
     }
     const args = ["-y", "-framerate", String(config.fps), "-i", pattern];
+    const audioTracks = config.format === "gif" ? [] : project.audio ?? [];
+    for (const track of audioTracks) args.push("-i", resolve(track.source));
+    if (audioTracks.length) {
+      const filters: string[] = [];
+      const labels: string[] = [];
+      audioTracks.forEach((track, index) => {
+        const values = mapProperties(track.properties);
+        const start = Math.max(0, numeric(values.get("start")) ?? 0);
+        const length = Math.max(0, Math.min(numeric(values.get("duration")) ?? config.duration - start, config.duration - start));
+        if (length <= 0) return;
+        const volume = Math.max(0, Math.min(1, numeric(values.get("volume")) ?? 1));
+        const fadeIn = Math.min(length, Math.max(0, numeric(values.get("fadeIn")) ?? 0));
+        const fadeOut = Math.min(length, Math.max(0, numeric(values.get("fadeOut")) ?? 0));
+        const chain = [`[${index + 1}:a]`, `atrim=duration=${length}`, "asetpts=PTS-STARTPTS"];
+        if (start > 0) chain.push(`adelay=${Math.round(start * 1000)}|${Math.round(start * 1000)}`);
+        chain.push(`volume=${volume}`);
+        if (fadeIn > 0) chain.push(`afade=t=in:st=0:d=${fadeIn}`);
+        if (fadeOut > 0) chain.push(`afade=t=out:st=${Math.max(0, length - fadeOut)}:d=${fadeOut}`);
+        const label = `a${index}`;
+        filters.push(chain.join(",") + `[${label}]`);
+        labels.push(`[${label}]`);
+      });
+      if (labels.length) {
+        filters.push(`${labels.join("")}amix=inputs=${labels.length}:duration=longest:normalize=0[aout]`);
+        args.push("-filter_complex", filters.join(";"), "-map", "0:v:0", "-map", "[aout]", "-c:a", config.format === "mp4" ? "aac" : "libopus");
+      }
+    }
     if (config.format === "mp4") args.push("-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart");
     else if (config.format === "webm") args.push("-c:v", "libvpx-vp9", "-pix_fmt", "yuv420p");
     else args.push("-vf", "split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer");
-    args.push("-r", String(config.fps), config.output);
+    args.push("-r", String(config.fps), "-t", String(config.duration), config.output);
     await runFfmpeg(args);
     return { output: config.output, format: config.format, fps: config.fps, duration: config.duration, frames: config.frames };
   } finally {
