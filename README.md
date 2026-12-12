@@ -131,3 +131,36 @@ animate {
 - `repeat` sets the number of iterations; use `infinite` for continuous looping (default: `1`).
 - `direction` can be `normal`, `reverse`, `alternate` or `alternate-reverse` (default: `normal`).
 - Existing easing curves are applied on every iteration.
+
+
+## Keyframe animation
+
+Use timed keyframes to control an element at multiple points in an animation. Keyframe times are measured in seconds from the start of the animation:
+
+```zumotion
+animate {
+  duration: 2s
+  easing: ease-in-out
+
+  keyframe 0s {
+    x: 0
+    opacity: 0
+  }
+
+  keyframe 1s {
+    x: 400
+    opacity: 1
+  }
+
+  keyframe 2s {
+    x: 800
+    opacity: 0
+  }
+}
+```
+
+- Keyframes support numeric and color properties.
+- Values between adjacent keyframes are interpolated automatically.
+- Keyframe times must be unique and fall within the animation duration.
+- Existing delay, repeat and direction settings also apply to keyframe animations.
+- The original `property: from to to` track syntax remains supported.
