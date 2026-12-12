@@ -44,6 +44,35 @@ export function validate(project: ProjectNode): string[] {
     }
   }
 
+  checkDuplicates(project.audio.map((track) => track.name), "audio track", errors);
+  for (const track of project.audio) {
+    if (!track.source.trim()) errors.push(`Audio track "${track.name}" must have a source file.`);
+    checkDuplicates(track.properties.map((property) => property.name), `property on audio track "${track.name}"`, errors);
+    for (const property of track.properties) {
+      if (![ "start", "duration", "volume", "fadeIn", "fadeOut" ].includes(property.name)) {
+        errors.push(`Unknown audio property "${property.name}" on track "${track.name}".`);
+      }
+      if (["start", "duration", "fadeIn", "fadeOut"].includes(property.name) &&
+          (property.value.kind !== "duration" || (property.name === "start" ? property.value.value < 0 : property.value.value < 0))) {
+        errors.push(`Audio property "${property.name}" on "${track.name}" must be a non-negative duration such as 1s.`);
+      }
+      if (property.name === "volume" &&
+          (property.value.kind !== "number" || property.value.value < 0 || property.value.value > 1)) {
+        errors.push(`Audio volume on "${track.name}" must be a number between 0 and 1.`);
+      }
+    }
+    const values = propertyMap(track.properties);
+    const duration = values.get("duration");
+    const fadeIn = values.get("fadeIn");
+    const fadeOut = values.get("fadeOut");
+    if (duration?.kind === "duration" && fadeIn?.kind === "duration" && fadeIn.value > duration.value) {
+      errors.push(`Audio fadeIn on "${track.name}" cannot exceed its duration.`);
+    }
+    if (duration?.kind === "duration" && fadeOut?.kind === "duration" && fadeOut.value > duration.value) {
+      errors.push(`Audio fadeOut on "${track.name}" cannot exceed its duration.`);
+    }
+  }
+
   const sceneNames = new Set<string>();
   for (const scene of project.scenes) {
     if (scene.start !== undefined && (!Number.isFinite(scene.start) || scene.start < 0)) errors.push(`Scene "${scene.name}" start time must be zero or greater.`);
