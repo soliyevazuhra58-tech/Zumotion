@@ -366,3 +366,12 @@ The plugin API currently runs in the host JavaScript/TypeScript environment; it 
 ## Other language integrations
 
 The compiler and renderer are currently implemented in TypeScript. The [Python, Rust, and C++ integration examples](integrations/README.md) demonstrate how to call the existing Zumotion CLI from those languages. They are CLI bridges, not separate native compilers or rendering engines.
+
+## Developer language and SDKs
+
+- **Scripting API:** variables, constants, functions, components, arrays, objects, expressions, conditions, loops, events and named keyframes. See [Scripting Language Reference](docs/language-reference.md#scripting-language-api-new).
+- **Syntax highlighting:** VS Code/TextMate grammar and language configuration are in [editors/vscode](editors/vscode).
+- **Python SDK:** install from [python-sdk](python-sdk/README.md) to create, validate, preview, render and export projects from Python. Requires the Zumotion CLI on PATH.
+
+Note: the scripting runtime is currently a separate TypeScript API; the original `.zum` project parser has not yet been extended to embed script blocks inside scenes.
+
