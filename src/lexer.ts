@@ -1,6 +1,6 @@
 import { Token, TokenType, ZumotionSyntaxError } from "./token.js";
 
-const twoCharacterTokens: Record<string, TokenType> = { "->": "arrow" };
+
 const singleCharacterTokens: Record<string, TokenType> = {
   "{": "leftBrace",
   "}": "rightBrace",
@@ -88,12 +88,6 @@ export function tokenize(source: string): Token[] {
       continue;
     }
 
-    const pair = char + peek();
-    if (twoCharacterTokens[pair]) {
-      advance(); advance();
-      add(twoCharacterTokens[pair], pair, tokenLine, tokenColumn);
-      continue;
-    }
     if (singleCharacterTokens[char]) {
       advance();
       add(singleCharacterTokens[char], char, tokenLine, tokenColumn);
