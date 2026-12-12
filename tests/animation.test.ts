@@ -58,6 +58,21 @@ describe("Zumotion animation engine", () => {
     expect(() => evaluateAnimation({ ...animation, repeat: 0 }, 0)).toThrow(/repeat/);
   });
 
+  it("interpolates multiple keyframes over the animation duration", () => {
+    const keyed: AnimationNode = {
+      ...animation,
+      keyframes: [
+        { type: "Keyframe", time: 0, properties: [{ type: "Property", name: "x", value: { kind: "number", value: 0 } }] },
+        { type: "Keyframe", time: 1, properties: [{ type: "Property", name: "x", value: { kind: "number", value: 200 } }] },
+        { type: "Keyframe", time: 2, properties: [{ type: "Property", name: "x", value: { kind: "number", value: 800 } }] },
+      ],
+    };
+    expect(evaluateAnimation(keyed, 0.5).x).toBe(100);
+    expect(evaluateAnimation(keyed, 1).x).toBe(200);
+    expect(evaluateAnimation(keyed, 1.5).x).toBe(500);
+    expect(evaluateAnimation(keyed, 2).x).toBe(800);
+  });
+
   it("rejects invalid durations, times and easing names", () => {
     expect(() => evaluateAnimation({ ...animation, duration: 0 }, 1)).toThrow(/positive finite/);
     expect(() => evaluateAnimation(animation, Number.NaN)).toThrow(/finite number/);
