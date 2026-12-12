@@ -4,7 +4,7 @@ import { registerPlugin, type AnimationPreset, type AnimationPresetOptions } fro
 function createPreset(property: string, from: number, to: number, defaults: { duration: number; easing: string }): AnimationPreset {
   return (options: AnimationPresetOptions = {}): AnimationNode => ({
     type: "Animation",
-    tracks: [{ type: "AnimationTrack", property, from: number(from), to: number(to) }],
+    tracks: [{ type: "AnimationTrack", property, from: { kind: "number", value: from }, to: { kind: "number", value: to } }],
     duration: options.duration ?? defaults.duration,
     easing: options.easing ?? defaults.easing,
     delay: options.delay ?? 0,
