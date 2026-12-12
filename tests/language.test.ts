@@ -57,6 +57,19 @@ describe("Zumotion parser and compiler", () => {
     expect(animation.repeat).toBe(3);
     expect(animation.direction).toBe("alternate");
   });
+  it("parses keyframe blocks with multiple properties", () => {
+    const keyed = source.replace("opacity: 0 to 1\\n      y: 100 to 0", `keyframe 0s {
+        opacity: 0
+        y: 100
+      }
+      keyframe 1s {
+        opacity: 1
+        y: 0
+      }`);
+    const animation = compile(keyed).scenes[0]!.elements[0]!.animations[0]!;
+    expect(animation.keyframes).toHaveLength(2);
+    expect(animation.keyframes?.[1]?.properties).toHaveLength(2);
+  });
   it("accepts infinite animation repetition", () => {
     const animation = compile(source.replace("duration: 1s", "duration: 1s\n      repeat: infinite")).scenes[0]!.elements[0]!.animations[0]!;
     expect(animation.repeat).toBe("infinite");
