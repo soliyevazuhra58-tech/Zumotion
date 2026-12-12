@@ -72,6 +72,20 @@ export function validate(project: ProjectNode): string[] {
             errors.push(`Animation "${track.property}" must use matching numeric or color values.`);
           }
         }
+        const keyframes = animation.keyframes ?? [];
+        checkDuplicates(keyframes.map((frame) => String(frame.time)), `keyframe time on "${element.name}"`, errors);
+        for (const frame of keyframes) {
+          if (!Number.isFinite(frame.time) || frame.time < 0 || frame.time > animation.duration) errors.push(`Keyframe time on "${element.name}" must be between 0s and the animation duration.`);
+          checkDuplicates(frame.properties.map((property) => property.name), `property in keyframe on "${element.name}"`, errors);
+          for (const property of frame.properties) {
+            if (!allowed.has(property.name)) errors.push(`Property "${property.name}" cannot be animated on "${element.elementType}" element.`);
+            if (!["number", "color"].includes(property.value.kind)) errors.push(`Keyframe property "${property.name}" must use a numeric or color value.`);
+          }
+        }
+        for (const property of new Set(keyframes.flatMap((frame) => frame.properties.map((item) => item.name)))) {
+          const values = keyframes.flatMap((frame) => frame.properties.filter((item) => item.name === property).map((item) => item.value));
+          if (values.some((value) => value.kind !== values[0]!.kind)) errors.push(`Keyframes for "${property}" must use the same value type.`);
+        }
       }
     }
   }
