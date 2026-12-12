@@ -58,7 +58,7 @@ describe("Zumotion parser and compiler", () => {
     expect(animation.direction).toBe("alternate");
   });
   it("parses keyframe blocks with multiple properties", () => {
-    const keyed = source.replace("opacity: 0 to 1\\n      y: 100 to 0", `keyframe 0s {
+    const keyed = source.replace("opacity: 0 to 1\n      y: 100 to 0", `keyframe 0s {
         opacity: 0
         y: 100
       }
