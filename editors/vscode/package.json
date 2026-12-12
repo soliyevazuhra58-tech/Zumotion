@@ -1,0 +1,35 @@
+{
+  "name": "zumotion-language",
+  "displayName": "Zumotion Language Support",
+  "description": "Syntax highlighting and editor support for .zum motion-graphics projects.",
+  "version": "1.0.0",
+  "publisher": "zumotion",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "zumotion",
+        "aliases": [
+          "Zumotion",
+          "zum"
+        ],
+        "extensions": [
+          ".zum"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "zumotion",
+        "scopeName": "source.zum",
+        "path": "./syntaxes/zumotion.tmLanguage.json"
+      }
+    ]
+  }
+}
