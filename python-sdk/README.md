@@ -6,7 +6,7 @@ The SDK provides a Python API for creating `.zum` files, validating projects, pr
 
 - Python 3.9+
 - Node.js 20+
-- Zumotion CLI installed and available on `PATH`: `npm install -g zumotion`
+- Zumotion CLI installed and available on `PATH`. From a cloned Zumotion repository, run `npm install` followed by `npm link` (or `npm install -g /path/to/Zumotion`). Once the package is published, `npm install -g zumotion` will also work.
 
 ## Install
 
