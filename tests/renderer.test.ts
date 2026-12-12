@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { compile } from "../src/index.js";
+import { renderSceneSvg } from "../src/renderer.js";
+
+const project = compile(`project "Render Test"
+settings { width: 800 height: 600 fps: 30 duration: 4s background: "#101014" }
+scene "Main" {
+  text "Hello <Zumotion>" as title {
+    position: center
+    size: 64
+    color: "#FFFFFF"
+    animate { opacity: 0 to 1 duration: 2s easing: linear }
+  }
+  shape circle as dot {
+    x: 100
+    y: 100
+    width: 80
+    height: 80
+    color: "#ff0000"
+  }
+  image "https://example.com/picture.png" as picture {
+    x: 200
+    y: 200
+    width: 300
+    height: 160
+  }
+}
+export { format: "png" }`);
+
+describe("SVG scene renderer", () => {
+  it("renders text, shapes and images into an SVG scene", () => {
+    const svg = renderSceneSvg(project);
+    expect(svg).toContain('<svg');
+    expect(svg).toContain("Hello &lt;Zumotion&gt;");
+    expect(svg).toContain("<circle");
+    expect(svg).toContain("https://example.com/picture.png");
+    expect(svg).toContain('fill="#101014"');
+  });
+  it("evaluates animation values at the requested timestamp", () => {
+    const svg = renderSceneSvg(project, { time: 1 });
+    expect(svg).toContain('opacity="0.5"');
+  });
+  it("can render a named scene and rejects unknown scenes", () => {
+    expect(() => renderSceneSvg(project, { scene: "Missing" })).toThrow(/not found/);
+  });
+  it("rejects invalid render timestamps", () => {
+    expect(() => renderSceneSvg(project, { time: -1 })).toThrow(/non-negative/);
+  });
+});
