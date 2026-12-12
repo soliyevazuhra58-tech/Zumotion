@@ -1,0 +1,38 @@
+project "Hello Zumotion"
+
+settings {
+    width: 1920
+    height: 1080
+    fps: 60
+    duration: 5s
+    background: "#101014"
+}
+
+scene "Intro" {
+    text "Hello World" as title {
+        position: center
+        font: "Inter"
+        size: 100
+        color: "#FFFFFF"
+        weight: bold
+
+        animate {
+            opacity: 0
+            y: 100
+            duration: 1s
+            easing: ease-out
+        }
+    }
+
+    shape circle as orb {
+        position: center
+        size: 180
+        fill: "#8B5CF6"
+    }
+}
+
+export {
+    format: "mp4"
+    output: "hello.mp4"
+    quality: high
+}
