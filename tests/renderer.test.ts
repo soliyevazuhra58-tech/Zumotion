@@ -43,6 +43,22 @@ describe("SVG scene renderer", () => {
   it("can render a named scene and rejects unknown scenes", () => {
     expect(() => renderSceneSvg(project, { scene: "Missing" })).toThrow(/not found/);
   });
+  it("renders camera movement and visual effect filters", () => {
+    const effected = compile([
+      'project "Effects"',
+      'settings { width: 800 height: 600 fps: 30 duration: 2s }',
+      'scene "Shot" {',
+      'camera { x: 20 y: -10 zoom: 1.5 rotation: 5 }',
+      'shape rect as card { x: 100 y: 100 width: 200 height: 120 blur: 4 brightness: 1.2 contrast: 1.1 saturation: 0.8 shadowBlur: 8 shadowX: 2 shadowY: 4 shadowColor: "#000000" }',
+      '}',
+      'export { format: "png" }',
+    ].join("\n"));
+    const svg = renderSceneSvg(effected);
+    expect(svg).toContain('translate(420 290) rotate(5) scale(1.5)');
+    expect(svg).toContain('<filter id="fx-card"');
+    expect(svg).toContain('<feGaussianBlur stdDeviation="4"');
+    expect(svg).toContain('<feDropShadow');
+  });
   it("rejects invalid render timestamps", () => {
     expect(() => renderSceneSvg(project, { time: -1 })).toThrow(/non-negative/);
   });
