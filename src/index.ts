@@ -10,3 +10,5 @@ import { tokenize } from "./lexer.js";
 import { parse } from "./parser.js";
 import { assertValid } from "./semantic.js";
 export function compile(source: string) { return assertValid(parse(tokenize(source))); }
+
+export { createTimeline, type Timeline, type TimelineScene } from "./timeline.js";
