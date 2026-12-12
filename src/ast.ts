@@ -7,8 +7,9 @@ export type Value =
 
 export interface PropertyNode { type: "Property"; name: string; value: Value; }
 export interface AnimationTrackNode { type: "AnimationTrack"; property: string; from: Value; to: Value; }
+export interface KeyframeNode { type: "Keyframe"; time: number; properties: PropertyNode[]; }
 export type AnimationDirection = "normal" | "reverse" | "alternate" | "alternate-reverse";
-export interface AnimationNode { type: "Animation"; tracks: AnimationTrackNode[]; duration: number; easing: string; delay?: number; repeat?: number | "infinite"; direction?: AnimationDirection; }
+export interface AnimationNode { type: "Animation"; tracks: AnimationTrackNode[]; keyframes?: KeyframeNode[]; duration: number; easing: string; delay?: number; repeat?: number | "infinite"; direction?: AnimationDirection; }
 export interface ElementNode {
   type: "Element";
   elementType: "text" | "shape" | "image" | "video" | "audio";
