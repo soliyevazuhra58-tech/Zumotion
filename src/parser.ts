@@ -68,6 +68,9 @@ class Parser {
     this.consume("leftBrace", 'Expected "{" after animate.');
     const tracks: AnimationTrackNode[] = [];
     let duration: number | undefined;
+    let delay = 0;
+    let repeat: number | "infinite" = 1;
+    let direction: "normal" | "reverse" | "alternate" | "alternate-reverse" = "normal";
     let easing = "linear";
     while (!this.check("rightBrace") && !this.check("eof")) {
       const name = this.consume("identifier", "Expected an animation property.");
@@ -76,6 +79,16 @@ class Parser {
       if (name.value === "duration") {
         if (from.kind !== "duration") this.errorAt(this.tokens[this.current - 1]!, "Animation duration must use seconds, for example 1s.");
         duration = from.value;
+      } else if (name.value === "delay") {
+        if (from.kind !== "duration") this.errorAt(this.tokens[this.current - 1]!, "Animation delay must use seconds, for example 0.5s.");
+        delay = from.value;
+      } else if (name.value === "repeat") {
+        if (from.kind === "number") repeat = from.value;
+        else if (from.kind === "identifier" && from.value === "infinite") repeat = "infinite";
+        else this.errorAt(this.tokens[this.current - 1]!, 'Repeat must be a positive integer or "infinite".');
+      } else if (name.value === "direction") {
+        if (from.kind !== "identifier") this.errorAt(this.tokens[this.current - 1]!, "Animation direction must be a named value.");
+        direction = from.value as typeof direction;
       } else if (name.value === "easing") {
         if (from.kind !== "identifier") this.errorAt(this.tokens[this.current - 1]!, "Easing must be a named value.");
         easing = from.value;
@@ -90,7 +103,7 @@ class Parser {
     this.consume("rightBrace", 'Expected "}" to close animate block.');
     if (duration === undefined) this.error("Animation is missing duration, for example duration: 1s.");
     if (!tracks.length) this.error("Animation must contain at least one property track.");
-    return { type: "Animation", tracks, duration: duration!, easing };
+    return { type: "Animation", tracks, duration: duration!, easing, delay, repeat, direction };
   }
 
   private parsePropertyBlockAfterKeyword(keyword: string): PropertyNode[] {
