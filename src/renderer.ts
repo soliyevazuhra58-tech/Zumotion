@@ -35,16 +35,22 @@ function elementMarkup(element: ElementNode, time: number, width: number, height
   const filter = hasEffects ? `filter="url(#fx-${escapeXml(element.name)})"` : "";
   const common = `${attr("opacity", opacity)} ${attr("transform", transform)} ${filter}`;
   const color = getString("color", "#ffffff");
+  const fill = getString("fill", color);
+  const stroke = getString("stroke", "none");
+  const strokeWidth = number(props.strokeWidth, 1);
+  const paint = /^linear-gradient\\((#[0-9a-fA-F]{3,8}),\\s*(#[0-9a-fA-F]{3,8})\\)$/.exec(fill);
+  const fillValue = paint ? `url(#gradient-${escapeXml(element.name)})` : escapeXml(fill);
+  const strokeAttrs = `stroke="${escapeXml(stroke)}" stroke-width="${strokeWidth}"`;
   if (element.elementType === "text") {
     const size = number(props.size, 48);
     const anchor = string(props.align, "center") === "left" ? "start" : string(props.align, "center") === "right" ? "end" : "middle";
     const font = string(props.font, "sans-serif");
     const weight = string(props.weight, "400");
-    return `<text x="0" y="0" fill="${escapeXml(color)}" font-family="${escapeXml(font)}" font-size="${size}" font-weight="${escapeXml(weight)}" text-anchor="${anchor}" dominant-baseline="middle" ${common}>${escapeXml(element.source ?? "")}</text>`;
+    return `<text x="0" y="0" fill="${fillValue}" font-family="${escapeXml(font)}" font-size="${size}" font-weight="${escapeXml(weight)}" letter-spacing="${number(props.letterSpacing, 0)}" text-anchor="${anchor}" dominant-baseline="middle" ${common}>${escapeXml(element.source ?? "")}</text>`;
   }
   if (element.elementType === "image") {
     const w = number(props.width, 320), h = number(props.height, 180);
-    return `<image href="${escapeXml(element.source ?? "")}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" ${common}/>`;
+    return `<image href="${escapeXml(element.source ?? "")}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="${escapeXml(getString("preserveAspectRatio", "xMidYMid meet"))}" clip-path="${number(props.clipRadius, 0) > 0 ? `url(#clip-${escapeXml(element.name)})` : "none"}" ${common}/>`;
   }
   if (element.elementType === "shape") {
     const w = number(props.width, 200), h = number(props.height, 120);
@@ -52,11 +58,11 @@ function elementMarkup(element: ElementNode, time: number, width: number, height
     const shape = element.shape?.toLowerCase();
     if (shape === "circle") {
       const r = number(props.radius, Math.min(w, h) / 2);
-      return `<circle cx="0" cy="0" r="${r}" fill="${escapeXml(color)}" ${common}/>`;
+      return `<circle cx="0" cy="0" r="${r}" fill="${fillValue}" ${strokeAttrs} ${common}/>`;
     }
-    if (shape === "ellipse") return `<ellipse cx="0" cy="0" rx="${w / 2}" ry="${h / 2}" fill="${escapeXml(color)}" ${common}/>`;
+    if (shape === "ellipse") return `<ellipse cx="0" cy="0" rx="${w / 2}" ry="${h / 2}" fill="${fillValue}" ${strokeAttrs} ${common}/>`;
     if (shape === "line") return `<line x1="0" y1="0" x2="${w}" y2="${h}" stroke="${escapeXml(color)}" stroke-width="${number(props.size, 4)}" ${common}/>`;
-    return `<rect x="0" y="0" width="${w}" height="${h}" rx="${radius}" fill="${escapeXml(color)}" ${common}/>`;
+    return `<rect x="0" y="0" width="${w}" height="${h}" rx="${radius}" fill="${fillValue}" ${strokeAttrs} ${common}/>`;
   }
   return "";
 }
@@ -95,13 +101,26 @@ export function renderSceneSvg(project: ProjectNode, options: RenderOptions = {}
   if (!Number.isFinite(time) || time < 0) throw new RangeError("Render time must be a non-negative finite number.");
   const content = scene.elements.map((element) => elementMarkup(element, time, width, height)).join("\n  ");
   const filters = scene.elements.map(effectFilter).filter(Boolean).join("\n");
+  const gradients = scene.elements.map((element) => {
+    const fill = values(element.properties).fill;
+    if (!fill || fill.kind !== "string") return "";
+    const match = /^linear-gradient\\((#[0-9a-fA-F]{3,8}),\\s*(#[0-9a-fA-F]{3,8})\\)$/.exec(fill.value);
+    return match ? `<linearGradient id="gradient-${escapeXml(element.name)}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${match[1]}"/><stop offset="100%" stop-color="${match[2]}"/></linearGradient>` : "";
+  }).filter(Boolean).join("\\n");
+  const clips = scene.elements.map((element) => {
+    const props = values(element.properties);
+    const radius = number(props.clipRadius, 0);
+    if (element.elementType !== "image" || radius <= 0) return "";
+    return `<clipPath id="clip-${escapeXml(element.name)}"><rect width="${number(props.width, 320)}" height="${number(props.height, 180)}" rx="${radius}"/></clipPath>`;
+  }).filter(Boolean).join("\\n");
+
   const camera = values(scene.camera ?? []);
   const cameraX = number(camera.x, 0), cameraY = number(camera.y, 0);
   const zoom = number(camera.zoom, 1), cameraRotation = number(camera.rotation, 0);
   const cameraTransform = `translate(${width / 2 + cameraX} ${height / 2 + cameraY}) rotate(${cameraRotation}) scale(${zoom}) translate(${-width / 2} ${-height / 2})`;
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(scene.name)}">`,
-    filters ? `  <defs>${filters}</defs>` : "",
+    filters || gradients || clips ? `  <defs>${filters}${gradients}${clips}</defs>` : "",
     `  <rect width="100%" height="100%" fill="${escapeXml(background)}"/>`,
     `  <g transform="${cameraTransform}">${content}</g>`,
     "</svg>",
