@@ -1,0 +1,30 @@
+project "Brand Intro"
+
+settings {
+    width: 1920
+    height: 1080
+    fps: 60
+    duration: 5s
+    background: "#0B1720"
+}
+
+scene "Brand" {
+    text "YOUR BRAND" as logo {
+        position: center
+        font: "Inter"
+        size: 104
+        color: "#62E6C5"
+
+        animate {
+            opacity: 0 to 1
+            y: 70 to 0
+            duration: 1s
+            easing: ease-out
+        }
+    }
+}
+
+export {
+    format: "mp4"
+    output: "brand-intro.mp4"
+}
