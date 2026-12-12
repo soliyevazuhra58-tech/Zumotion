@@ -46,6 +46,8 @@ export function validate(project: ProjectNode): string[] {
 
   const sceneNames = new Set<string>();
   for (const scene of project.scenes) {
+    if (scene.start !== undefined && (!Number.isFinite(scene.start) || scene.start < 0)) errors.push(`Scene "${scene.name}" start time must be zero or greater.`);
+    if (scene.duration !== undefined && (!Number.isFinite(scene.duration) || scene.duration <= 0)) errors.push(`Scene "${scene.name}" duration must be greater than zero.`);
     if (sceneNames.has(scene.name)) errors.push(`Duplicate scene name "${scene.name}".`);
     sceneNames.add(scene.name);
     const elementNames = new Set<string>();
