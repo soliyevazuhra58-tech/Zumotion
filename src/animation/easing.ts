@@ -1,3 +1,5 @@
+import { resolvePluginEasing } from "../plugins.js";
+
 export type EasingName =
   | "linear"
   | "ease"
@@ -59,6 +61,14 @@ export function applyEasing(name: string, progress: number): number {
     case "elastic-out":
       if (t === 0 || t === 1) return t;
       return 2 ** (-10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI / 3)) + 1;
-    default: throw new RangeError(`Unknown easing "${name}".`);
+    default: {
+      const custom = resolvePluginEasing(name);
+      if (custom) {
+        const result = custom(t);
+        if (!Number.isFinite(result)) throw new RangeError(`Plugin easing "${name}" returned a non-finite value.`);
+        return result;
+      }
+      throw new RangeError(`Unknown easing "${name}".`);
+    }
   }
 }
