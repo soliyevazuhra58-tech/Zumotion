@@ -6,7 +6,7 @@
 
 ## Project status
 
-Zumotion is an actively developed motion-graphics language and toolchain. The repository currently includes a lexer, parser, semantic validation, animation engine, camera and visual effects, audio tracks, SVG scene rendering, FFmpeg-based video export, a Preview Studio, and a JavaScript/TypeScript plugin API. APIs and language features may still evolve before the stable 1.0 release.
+Zumotion is an actively developed motion-graphics language and toolchain. The repository currently includes a lexer, parser, semantic validation, animation engine, camera and visual effects, audio tracks, SVG scene rendering, FFmpeg-based video export, a Preview Studio, and a JavaScript/TypeScript plugin API. The package is prepared for the 1.0.0 release.
 
 ## Example
 
