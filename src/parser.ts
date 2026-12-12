@@ -20,11 +20,23 @@ class Parser {
   private parseScene(): SceneNode {
     this.consumeKeyword("scene");
     const name = this.consume("string", "Expected a scene name.");
-    this.consume("leftBrace", 'Expected "{" after scene name.');
+    let start: number | undefined;
+    let duration: number | undefined;
+    if (this.checkKeyword("at")) {
+      this.advance();
+      const value = this.consume("duration", 'Expected a scene start time such as 2s after "at".');
+      start = Number(value.value.slice(0, -1));
+    }
+    if (this.checkKeyword("for")) {
+      this.advance();
+      const value = this.consume("duration", 'Expected a scene duration such as 3s after "for".');
+      duration = Number(value.value.slice(0, -1));
+    }
+    this.consume("leftBrace", 'Expected "{" after scene name and optional timing.');
     const elements: ElementNode[] = [];
     while (!this.check("rightBrace") && !this.check("eof")) elements.push(this.parseElement());
     this.consume("rightBrace", 'Expected "}" to close scene.');
-    return { type: "Scene", name: name.value, elements };
+    return { type: "Scene", name: name.value, elements, start, duration };
   }
 
   private parseElement(): ElementNode {
