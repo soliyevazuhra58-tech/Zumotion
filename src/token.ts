@@ -9,7 +9,6 @@ export type TokenType =
   | "colon"
   | "comma"
   | "dot"
-  | "arrow"
   | "eof";
 
 export interface Token {
