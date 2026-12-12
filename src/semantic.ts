@@ -9,7 +9,7 @@ export class ZumotionSemanticError extends Error {
 
 const settingNames = new Set(["width", "height", "fps", "duration", "background"]);
 const exportNames = new Set(["format", "output", "quality"]);
-const commonProperties = new Set(["x", "y", "width", "height", "position", "opacity", "rotation", "scale", "color", "zIndex"]);
+const commonProperties = new Set(["x", "y", "width", "height", "position", "opacity", "rotation", "scale", "color", "zIndex", "radius"]);
 const textProperties = new Set([...commonProperties, "font", "size", "weight", "align", "lineHeight", "letterSpacing"]);
 const easings = new Set(["linear", "ease", "ease-in", "ease-out", "ease-in-out", "back-out", "bounce-out", "elastic-out"]);
 
