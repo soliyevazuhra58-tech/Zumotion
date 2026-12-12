@@ -109,3 +109,25 @@ CLI commands:
 - `zumotion render project.zum --time 1s --output frame.svg` — render an SVG frame.
 - `zumotion build project.zum --output video.mp4` — export a video.
 - `zumotion --help` — show command help.
+
+
+## Professional motion controls
+
+Animations support delayed starts, repeat counts and direction modes:
+
+```zumotion
+animate {
+  x: 0 to 800
+  opacity: 0 to 1
+  duration: 2s
+  delay: 0.5s
+  repeat: 3
+  direction: alternate
+  easing: ease-out
+}
+```
+
+- `delay` waits before the animation starts (default: `0s`).
+- `repeat` sets the number of iterations; use `infinite` for continuous looping (default: `1`).
+- `direction` can be `normal`, `reverse`, `alternate` or `alternate-reverse` (default: `normal`).
+- Existing easing curves are applied on every iteration.
