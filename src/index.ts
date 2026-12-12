@@ -4,6 +4,7 @@ export { validate, assertValid, ZumotionSemanticError } from "./semantic.js";
 export type * from "./ast.js";
 export { ZumotionSyntaxError } from "./token.js";
 export { renderSceneSvg } from "./renderer.js";
+export { exportVideo, getExportSettings, type ExportOptions, type ExportResult, type VideoFormat } from "./export.js";
 export { applyEasing, type EasingName, interpolateColor, interpolateNumber, interpolateValue, evaluateAnimation, type AnimatedValues } from "./animation/index.js";
 import { tokenize } from "./lexer.js";
 import { parse } from "./parser.js";
