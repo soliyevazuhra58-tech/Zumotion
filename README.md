@@ -250,3 +250,59 @@ Audio controls:
 - Multiple tracks are mixed together automatically.
 - MP4 audio uses AAC; WebM audio uses Opus. GIF exports omit audio because GIF has no audio channel.
 - FFmpeg must be installed and available on `PATH`; audio files are resolved relative to the command's working directory.
+
+
+## Advanced graphics and assets
+
+Shapes and text can use solid colors or two-color diagonal gradients. Add outlines with `stroke` and `strokeWidth`:
+
+```zumotion
+scene "Graphics" {
+  shape rect as background {
+    width: 1920
+    height: 1080
+    fill: "linear-gradient(#6C5CE7, #00CEC9)"
+  }
+
+  shape rect as glassCard {
+    x: 240
+    y: 180
+    width: 560
+    height: 320
+    radius: 28
+    fill: "#171727"
+    stroke: "#FFFFFF"
+    strokeWidth: 2
+    shadowBlur: 18
+    shadowY: 8
+    shadowColor: "#000000"
+  }
+
+  image "assets/portrait.png" as portrait {
+    x: 300
+    y: 240
+    width: 180
+    height: 180
+    preserveAspectRatio: "xMidYMid slice"
+    clipRadius: 24
+  }
+
+  text "Zumotion Studio" as heading {
+    x: 560
+    y: 320
+    font: "Inter"
+    size: 64
+    weight: "700"
+    letterSpacing: 1.5
+    lineHeight: 1.2
+    fill: "#FFFFFF"
+  }
+}
+```
+
+- `fill`: solid color or `linear-gradient(#start, #end)` (two hex colors).
+- `stroke` and `strokeWidth`: shape outline and thickness.
+- `clipRadius`: rounded clipping for image assets.
+- `preserveAspectRatio`: SVG image fitting mode, such as `xMidYMid meet` or `xMidYMid slice`.
+- Text supports `font`, `weight`, `letterSpacing` and `lineHeight`.
+- Referenced image files are embedded by URL/path in the SVG; the renderer does not yet bundle or copy external assets.
