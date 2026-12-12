@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compile, tokenize } from "../src/index.js";
+import { compile, parse, tokenize, validate } from "../src/index.js";
 
 const source = `project "Test"
 settings {
@@ -13,8 +13,10 @@ scene "Intro" {
     position: center
     size: 72
     animate {
-      opacity: 0
+      opacity: 0 -> 1
+      y: 100 -> 0
       duration: 1s
+      easing: ease-out
     }
   }
 }
@@ -24,32 +26,45 @@ export {
 
 describe("Zumotion lexer", () => {
   it("recognizes identifiers, strings, numbers, durations and colors", () => {
-    const tokens = tokenize('project "Demo" width: 1920 duration: 2.5s color: "#ffffff"');
+    const tokens = tokenize('project "Demo" width: 1920 duration: 2.5s color: #ffffff');
     expect(tokens.map((token) => token.type)).toContain("duration");
     expect(tokens.map((token) => token.type)).toContain("color");
     expect(tokens.map((token) => token.type)).toContain("number");
     expect(tokens.at(-1)?.type).toBe("eof");
   });
-
+  it("recognizes animation arrows", () => {
+    expect(tokenize("opacity: 0 -> 1").map((token) => token.type)).toContain("arrow");
+  });
   it("reports unterminated strings with a source location", () => {
     expect(() => tokenize('project "broken')).toThrow(/Unterminated string/);
   });
 });
 
-describe("Zumotion parser", () => {
-  it("parses a complete project into an AST", () => {
+describe("Zumotion parser and compiler", () => {
+  it("parses a complete project and its animation tracks", () => {
     const ast = compile(source);
     expect(ast.type).toBe("Project");
     expect(ast.name).toBe("Test");
     expect(ast.scenes[0]?.name).toBe("Intro");
     expect(ast.scenes[0]?.elements[0]?.name).toBe("title");
-    expect(ast.scenes[0]?.elements[0]?.animations).toHaveLength(1);
+    expect(ast.scenes[0]?.elements[0]?.animations[0]?.tracks).toHaveLength(2);
+    expect(ast.scenes[0]?.elements[0]?.animations[0]?.duration).toBe(1);
   });
-
   it("rejects projects without a scene", () => {
     const noScene = `project "Empty"
-settings { width: 100 }
+settings { width: 100 height: 100 fps: 30 duration: 2s }
 export { format: "mp4" }`;
     expect(() => compile(noScene)).toThrow(/at least one scene/);
+  });
+  it("rejects animation declarations without an arrow", () => {
+    expect(() => compile(source.replace("opacity: 0 -> 1", "opacity: 0"))).toThrow(/Expected "->"/);
+  });
+  it("reports semantic problems", () => {
+    const invalid = source.replace("width: 1920", "width: -1").replace("ease-out", "super-fast");
+    expect(() => compile(invalid)).toThrow(/positive number/);
+    expect(() => compile(invalid)).toThrow(/Unknown easing/);
+  });
+  it("returns no diagnostics for a valid project", () => {
+    expect(validate(parse(tokenize(source)))).toEqual([]);
   });
 });
