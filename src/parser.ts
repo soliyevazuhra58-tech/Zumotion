@@ -1,4 +1,4 @@
-import { AnimationNode, AnimationTrackNode, ElementNode, ProjectNode, PropertyNode, SceneNode, Value } from "./ast.js";
+import { AnimationNode, AnimationTrackNode, ElementNode, KeyframeNode, ProjectNode, PropertyNode, SceneNode, Value } from "./ast.js";
 import { Token, ZumotionSyntaxError } from "./token.js";
 
 class Parser {
@@ -67,12 +67,23 @@ class Parser {
     this.consumeKeyword("animate");
     this.consume("leftBrace", 'Expected "{" after animate.');
     const tracks: AnimationTrackNode[] = [];
+    const keyframes: KeyframeNode[] = [];
     let duration: number | undefined;
     let delay = 0;
     let repeat: number | "infinite" = 1;
     let direction: "normal" | "reverse" | "alternate" | "alternate-reverse" = "normal";
     let easing = "linear";
     while (!this.check("rightBrace") && !this.check("eof")) {
+      if (this.checkKeyword("keyframe")) {
+        this.advance();
+        const time = this.consume("duration", "Expected a keyframe time such as 1s.");
+        this.consume("leftBrace", 'Expected "{" after keyframe time.');
+        const properties: PropertyNode[] = [];
+        while (!this.check("rightBrace") && !this.check("eof")) properties.push(this.parseProperty());
+        this.consume("rightBrace", 'Expected "}" to close keyframe.');
+        keyframes.push({ type: "Keyframe", time: Number(time.value.slice(0, -1)), properties });
+        continue;
+      }
       const name = this.consume("identifier", "Expected an animation property.");
       this.consume("colon", 'Expected ":" after animation property.');
       const from = this.parseValue();
@@ -102,8 +113,8 @@ class Parser {
     }
     this.consume("rightBrace", 'Expected "}" to close animate block.');
     if (duration === undefined) this.error("Animation is missing duration, for example duration: 1s.");
-    if (!tracks.length) this.error("Animation must contain at least one property track.");
-    return { type: "Animation", tracks, duration: duration!, easing, delay, repeat, direction };
+    if (!tracks.length && !keyframes.length) this.error("Animation must contain at least one track or keyframe.");
+    return { type: "Animation", tracks, keyframes, duration: duration!, easing, delay, repeat, direction };
   }
 
   private parsePropertyBlockAfterKeyword(keyword: string): PropertyNode[] {
