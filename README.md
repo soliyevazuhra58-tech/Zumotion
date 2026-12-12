@@ -29,8 +29,8 @@ scene "Intro" {
         color: "#FFFFFF"
 
         animate {
-            opacity: 0 -> 1
-            y: 100 -> 0
+            opacity: 0 to 1
+            y: 100 to 0
             duration: 1s
             easing: ease-out
         }
@@ -48,7 +48,7 @@ export {
 - A project has one `settings` block, one or more `scene` blocks, and one `export` block.
 - Elements use `text`, `shape`, `image`, `video`, or `audio`, followed by `as name`.
 - Properties always use `name: value`.
-- Animation tracks use `property: start -> end`.
+- Animation tracks use `property: start to end`.
 - Every animation requires a positive `duration`, such as `1s`.
 - Easing: `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `back-out`, `bounce-out`, `elastic-out`.
 - Comments begin with `//`.
