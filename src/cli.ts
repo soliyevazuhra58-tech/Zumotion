@@ -51,11 +51,7 @@ Build options:  --output <video.mp4> --format <mp4|webm|gif>`);
         ? timeline.scenes.find((item) => item.name === sceneName)
         : timeline.scenes.find((item) => time >= item.start && time < item.end) ?? timeline.scenes[0];
       if (!scene) throw new Error(sceneName ? `Scene "${sceneName}" was not found.` : "Project has no renderable scene.");
-      const astScene = project.scenes.find((item) => item.name === scene.name)!;
-      const settings = new Map(project.settings.map((item) => [item.name, item.value]));
-      const width = Number(settings.get("width")?.value ?? 1920);
-      const height = Number(settings.get("height")?.value ?? 1080);
-      const svg = renderSceneSvg(astScene, Math.max(0, time - scene.start), width, height);
+      const svg = renderSceneSvg(project, { scene: scene.name, time: Math.max(0, time - scene.start) });
       const output = resolve(option("--output") ?? "frame.svg");
       await writeFile(output, svg, "utf8");
       console.log(`Rendered "${scene.name}" at ${time}s to ${output}`);
