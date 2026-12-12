@@ -81,3 +81,31 @@ The compiler validates syntax and selected semantic rules but does not render fr
 ## License
 
 MIT
+
+
+## Scene timeline and CLI
+
+Scenes can be scheduled with an optional start time (`at`) and duration (`for`). Untimed scenes are placed sequentially after the previous scene.
+
+```zumotion
+scene "Intro" at 0s for 2s {
+  text "Hello" as title {
+    position: center
+    size: 96
+  }
+}
+
+scene "Outro" at 2s for 3s {
+  text "Goodbye" as title {
+    position: center
+    size: 72
+  }
+}
+```
+
+CLI commands:
+
+- `zumotion preview project.zum` — print the scene timeline.
+- `zumotion render project.zum --time 1s --output frame.svg` — render an SVG frame.
+- `zumotion build project.zum --output video.mp4` — export a video.
+- `zumotion --help` — show command help.
