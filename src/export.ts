@@ -91,7 +91,7 @@ export async function exportVideo(project: ProjectNode, options: ExportOptions =
         if (fadeIn > 0) chain.push(`afade=t=in:st=0:d=${fadeIn}`);
         if (fadeOut > 0) chain.push(`afade=t=out:st=${Math.max(0, length - fadeOut)}:d=${fadeOut}`);
         const label = `a${index}`;
-        filters.push(chain.join(",") + `[${label}]`);
+        filters.push(chain[0] + chain.slice(1).join(",") + `[${label}]`);
         labels.push(`[${label}]`);
       });
       if (labels.length) {
