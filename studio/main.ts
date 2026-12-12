@@ -22,20 +22,21 @@ scene "Intro" {
     width: 560
     height: 300
     radius: 42
-    fill: linear-gradient(#7658e8, #26b6ad)
+    fill: "linear-gradient(#7658e8, #26b6ad)"
     shadowBlur: 28
     shadowY: 16
   }
 
   text "Make ideas move." as headline {
-    position: center
+    x: 960
+    y: 620
     font: "Inter"
     size: 92
     weight: 700
     color: "#ffffff"
     animate {
       opacity: 0 to 1
-      y: 80 to 0
+      y: 620 to 540
       duration: 1.2s
       easing: ease-out
     }
