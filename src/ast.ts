@@ -19,6 +19,7 @@ export interface ElementNode {
   properties: PropertyNode[];
   animations: AnimationNode[];
 }
+export interface AudioNode { type: "Audio"; source: string; name: string; properties: PropertyNode[]; }
 export interface SceneNode { type: "Scene"; name: string; elements: ElementNode[]; camera?: PropertyNode[]; start?: number; duration?: number; }
-export interface ProjectNode { type: "Project"; name: string; settings: PropertyNode[]; scenes: SceneNode[]; exports: PropertyNode[]; }
+export interface ProjectNode { type: "Project"; name: string; settings: PropertyNode[]; audio: AudioNode[]; scenes: SceneNode[]; exports: PropertyNode[]; }
 export type ASTNode = ProjectNode;
