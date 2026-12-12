@@ -1,0 +1,88 @@
+import { ProjectNode, Value } from "./ast.js";
+
+export class ZumotionSemanticError extends Error {
+  constructor(public readonly diagnostics: string[]) {
+    super(diagnostics.join("\n"));
+    this.name = "ZumotionSemanticError";
+  }
+}
+
+const settingNames = new Set(["width", "height", "fps", "duration", "background"]);
+const exportNames = new Set(["format", "output", "quality"]);
+const commonProperties = new Set(["x", "y", "width", "height", "position", "opacity", "rotation", "scale", "color", "zIndex"]);
+const textProperties = new Set([...commonProperties, "font", "size", "weight", "align", "lineHeight", "letterSpacing"]);
+const easings = new Set(["linear", "ease", "ease-in", "ease-out", "ease-in-out", "back-out", "bounce-out", "elastic-out"]);
+
+function propertyMap(properties: ProjectNode["settings"]): Map<string, Value> {
+  return new Map(properties.map((property) => [property.name, property.value]));
+}
+
+function checkDuplicates(names: string[], label: string, errors: string[]) {
+  const seen = new Set<string>();
+  for (const name of names) {
+    if (seen.has(name)) errors.push(`Duplicate ${label} "${name}".`);
+    seen.add(name);
+  }
+}
+
+export function validate(project: ProjectNode): string[] {
+  const errors: string[] = [];
+  checkDuplicates(project.settings.map((p) => p.name), "setting", errors);
+  checkDuplicates(project.exports.map((p) => p.name), "export option", errors);
+  const settings = propertyMap(project.settings);
+
+  for (const required of ["width", "height", "fps", "duration"]) {
+    if (!settings.has(required)) errors.push(`settings is missing required property "${required}".`);
+  }
+  for (const property of project.settings) {
+    if (!settingNames.has(property.name)) errors.push(`Unknown setting "${property.name}".`);
+    if (["width", "height", "fps"].includes(property.name) && (property.value.kind !== "number" || property.value.value <= 0)) {
+      errors.push(`Setting "${property.name}" must be a positive number.`);
+    }
+    if (property.name === "duration" && (property.value.kind !== "duration" || property.value.value <= 0)) {
+      errors.push('Setting "duration" must be a positive duration such as 5s.');
+    }
+  }
+
+  const sceneNames = new Set<string>();
+  for (const scene of project.scenes) {
+    if (sceneNames.has(scene.name)) errors.push(`Duplicate scene name "${scene.name}".`);
+    sceneNames.add(scene.name);
+    const elementNames = new Set<string>();
+    for (const element of scene.elements) {
+      if (elementNames.has(element.name)) errors.push(`Duplicate element name "${element.name}" in scene "${scene.name}".`);
+      elementNames.add(element.name);
+      const allowed = element.elementType === "text" ? textProperties : commonProperties;
+      checkDuplicates(element.properties.map((p) => p.name), `property on element "${element.name}"`, errors);
+      for (const property of element.properties) {
+        if (!allowed.has(property.name)) errors.push(`Unknown property "${property.name}" on ${element.elementType} element "${element.name}".`);
+      }
+      for (const animation of element.animations) {
+        if (animation.duration <= 0) errors.push(`Animation on "${element.name}" must have a positive duration.`);
+        if (!easings.has(animation.easing)) errors.push(`Unknown easing "${animation.easing}".`);
+        checkDuplicates(animation.tracks.map((track) => track.property), `animation track on "${element.name}"`, errors);
+        for (const track of animation.tracks) {
+          if (!allowed.has(track.property)) errors.push(`Property "${track.property}" cannot be animated on "${element.elementType}" element.`);
+          if (track.from.kind !== track.to.kind || !["number", "color"].includes(track.from.kind)) {
+            errors.push(`Animation "${track.property}" must use matching numeric or color values.`);
+          }
+        }
+      }
+    }
+  }
+
+  for (const property of project.exports) {
+    if (!exportNames.has(property.name)) errors.push(`Unknown export option "${property.name}".`);
+  }
+  const format = propertyMap(project.exports).get("format");
+  if (format && (format.kind !== "string" || !["mp4", "webm", "gif", "png"].includes(format.value))) {
+    errors.push('Export format must be one of: "mp4", "webm", "gif", "png".');
+  }
+  return errors;
+}
+
+export function assertValid(project: ProjectNode): ProjectNode {
+  const errors = validate(project);
+  if (errors.length) throw new ZumotionSemanticError(errors);
+  return project;
+}
