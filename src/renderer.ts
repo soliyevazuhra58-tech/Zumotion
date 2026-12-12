@@ -31,7 +31,9 @@ function elementMarkup(element: ElementNode, time: number, width: number, height
   const rotation = getNumber("rotation", 0);
   const scale = getNumber("scale", 1);
   const transform = `translate(${x} ${y}) rotate(${rotation}) scale(${scale})`;
-  const common = `${attr("opacity", opacity)} ${attr("transform", transform)}`;
+  const hasEffects = ["blur", "brightness", "contrast", "saturation", "shadowBlur", "shadowX", "shadowY", "shadowColor"].some((key) => props[key] !== undefined);
+  const filter = hasEffects ? `filter="url(#fx-${escapeXml(element.name)})"` : "";
+  const common = `${attr("opacity", opacity)} ${attr("transform", transform)} ${filter}`;
   const color = getString("color", "#ffffff");
   if (element.elementType === "text") {
     const size = number(props.size, 48);
@@ -59,6 +61,26 @@ function elementMarkup(element: ElementNode, time: number, width: number, height
   return "";
 }
 
+function effectFilter(element: ElementNode): string {
+  const props = values(element.properties);
+  const active = ["blur", "brightness", "contrast", "saturation", "shadowBlur", "shadowX", "shadowY", "shadowColor"].some((key) => props[key] !== undefined);
+  if (!active) return "";
+  const blur = number(props.blur, 0);
+  const brightness = number(props.brightness, 1);
+  const contrast = number(props.contrast, 1);
+  const saturation = number(props.saturation, 1);
+  const shadowBlur = number(props.shadowBlur, 0);
+  const shadowX = number(props.shadowX, 0);
+  const shadowY = number(props.shadowY, 0);
+  const shadowColor = string(props.shadowColor, "#000000");
+  const parts = [
+    blur > 0 ? `<feGaussianBlur stdDeviation="${blur}" />` : "",
+    brightness !== 1 || contrast !== 1 ? `<feComponentTransfer><feFuncR type="linear" slope="${brightness * contrast}" intercept="${(brightness - 1) / 2}" /><feFuncG type="linear" slope="${brightness * contrast}" intercept="${(brightness - 1) / 2}" /><feFuncB type="linear" slope="${brightness * contrast}" intercept="${(brightness - 1) / 2}" /></feComponentTransfer>` : "",
+    saturation !== 1 ? `<feColorMatrix type="saturate" values="${saturation}" />` : "",
+    shadowBlur > 0 || shadowX !== 0 || shadowY !== 0 ? `<feDropShadow dx="${shadowX}" dy="${shadowY}" stdDeviation="${shadowBlur}" flood-color="${escapeXml(shadowColor)}" />` : "",
+  ].filter(Boolean).join("");
+  return `<filter id="fx-${escapeXml(element.name)}" x="-50%" y="-50%" width="200%" height="200%">${parts}</filter>`;
+}
 /** Render one project scene as a standalone SVG string. Time is measured in seconds. */
 export function renderSceneSvg(project: ProjectNode, options: RenderOptions = {}): string {
   const settings = values(project.settings);
@@ -72,10 +94,16 @@ export function renderSceneSvg(project: ProjectNode, options: RenderOptions = {}
   const time = options.time ?? 0;
   if (!Number.isFinite(time) || time < 0) throw new RangeError("Render time must be a non-negative finite number.");
   const content = scene.elements.map((element) => elementMarkup(element, time, width, height)).join("\n  ");
+  const filters = scene.elements.map(effectFilter).filter(Boolean).join("\n");
+  const camera = values(scene.camera ?? []);
+  const cameraX = number(camera.x, 0), cameraY = number(camera.y, 0);
+  const zoom = number(camera.zoom, 1), cameraRotation = number(camera.rotation, 0);
+  const cameraTransform = `translate(${width / 2 + cameraX} ${height / 2 + cameraY}) rotate(${cameraRotation}) scale(${zoom}) translate(${-width / 2} ${-height / 2})`;
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(scene.name)}">`,
+    filters ? `  <defs>${filters}</defs>` : "",
     `  <rect width="100%" height="100%" fill="${escapeXml(background)}"/>`,
-    `  ${content}`,
+    `  <g transform="${cameraTransform}">${content}</g>`,
     "</svg>",
-  ].join("\n");
+  ].filter(Boolean).join("\n");
 }
