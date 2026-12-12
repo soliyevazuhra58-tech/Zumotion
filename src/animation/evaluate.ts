@@ -37,5 +37,31 @@ export function evaluateAnimation(animation: AnimationNode, elapsedSeconds: numb
   for (const track of animation.tracks) {
     values[track.property] = interpolateValue(track.from, track.to, easedProgress);
   }
+
+  if (animation.keyframes?.length) {
+    const frameTime = progress * animation.duration;
+    const properties = new Set(animation.keyframes.flatMap((frame) => frame.properties.map((property) => property.name)));
+    for (const property of properties) {
+      const frames = animation.keyframes
+        .filter((frame) => frame.properties.some((item) => item.name === property))
+        .map((frame) => ({ time: frame.time, value: frame.properties.find((item) => item.name === property)!.value }))
+        .sort((a, b) => a.time - b.time);
+      const first = frames[0]!;
+      const last = frames[frames.length - 1]!;
+      if (frameTime <= first.time) {
+        values[property] = first.value.value;
+        continue;
+      }
+      if (frameTime >= last.time) {
+        values[property] = last.value.value;
+        continue;
+      }
+      const nextIndex = frames.findIndex((frame) => frame.time >= frameTime);
+      const previous = frames[nextIndex - 1]!;
+      const next = frames[nextIndex]!;
+      const segmentProgress = (frameTime - previous.time) / (next.time - previous.time);
+      values[property] = interpolateValue(previous.value, next.value, applyEasing(animation.easing, segmentProgress));
+    }
+  }
   return values;
 }
