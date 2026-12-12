@@ -9,7 +9,7 @@ export class ZumotionSemanticError extends Error {
 
 const settingNames = new Set(["width", "height", "fps", "duration", "background"]);
 const exportNames = new Set(["format", "output", "quality"]);
-const commonProperties = new Set(["x", "y", "width", "height", "position", "opacity", "rotation", "scale", "color", "zIndex", "radius"]);
+const commonProperties = new Set(["x", "y", "width", "height", "position", "opacity", "rotation", "scale", "color", "zIndex", "radius", "blur", "brightness", "contrast", "saturation", "shadowBlur", "shadowX", "shadowY", "shadowColor"]);
 const textProperties = new Set([...commonProperties, "font", "size", "weight", "align", "lineHeight", "letterSpacing"]);
 const easings = new Set(["linear", "ease", "ease-in", "ease-out", "ease-in-out", "back-out", "bounce-out", "elastic-out"]);
 
@@ -50,6 +50,13 @@ export function validate(project: ProjectNode): string[] {
     if (scene.duration !== undefined && (!Number.isFinite(scene.duration) || scene.duration <= 0)) errors.push(`Scene "${scene.name}" duration must be greater than zero.`);
     if (sceneNames.has(scene.name)) errors.push(`Duplicate scene name "${scene.name}".`);
     sceneNames.add(scene.name);
+    const cameraAllowed = new Set(["x", "y", "zoom", "rotation"]);
+    checkDuplicates((scene.camera ?? []).map((property) => property.name), `camera property in scene "${scene.name}"`, errors);
+    for (const property of scene.camera ?? []) {
+      if (!cameraAllowed.has(property.name)) errors.push(`Unknown camera property "${property.name}" in scene "${scene.name}".`);
+      if (property.value.kind !== "number") errors.push(`Camera property "${property.name}" must be numeric.`);
+      if (property.name === "zoom" && property.value.kind === "number" && property.value.value <= 0) errors.push("Camera zoom must be greater than zero.");
+    }
     const elementNames = new Set<string>();
     for (const element of scene.elements) {
       if (elementNames.has(element.name)) errors.push(`Duplicate element name "${element.name}" in scene "${scene.name}".`);
@@ -58,6 +65,7 @@ export function validate(project: ProjectNode): string[] {
       checkDuplicates(element.properties.map((p) => p.name), `property on element "${element.name}"`, errors);
       for (const property of element.properties) {
         if (!allowed.has(property.name)) errors.push(`Unknown property "${property.name}" on ${element.elementType} element "${element.name}".`);
+        if (["blur", "shadowBlur", "brightness", "contrast", "saturation"].includes(property.name) && property.value.kind === "number" && property.value.value < 0) errors.push(`Property "${property.name}" cannot be negative.`);
       }
       for (const animation of element.animations) {
         if (!Number.isFinite(animation.duration) || animation.duration <= 0) errors.push(`Animation on "${element.name}" must have a positive duration.`);
