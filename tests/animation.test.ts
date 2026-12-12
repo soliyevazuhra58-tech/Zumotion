@@ -37,6 +37,26 @@ describe("Zumotion animation engine", () => {
     expect(evaluateAnimation(animation, -1)).toEqual({ x: 0, color: "#000000" });
   });
 
+  it("supports delayed, repeated and alternating animations", () => {
+    const controlled: AnimationNode = { ...animation, delay: 0.5, repeat: 2, direction: "alternate" };
+    expect(evaluateAnimation(controlled, 0.25).x).toBe(0);
+    expect(evaluateAnimation(controlled, 1).x).toBe(25);
+    expect(evaluateAnimation(controlled, 2).x).toBe(100);
+    expect(evaluateAnimation(controlled, 2.5).x).toBe(100);
+    expect(evaluateAnimation(controlled, 3).x).toBe(50);
+    expect(evaluateAnimation(controlled, 4).x).toBe(0);
+  });
+
+  it("supports reverse and infinite repeat modes", () => {
+    expect(evaluateAnimation({ ...animation, direction: "reverse" }, 0).x).toBe(100);
+    expect(evaluateAnimation({ ...animation, repeat: "infinite" }, 5).x).toBe(50);
+  });
+
+  it("rejects invalid delay and repeat settings", () => {
+    expect(() => evaluateAnimation({ ...animation, delay: -1 }, 0)).toThrow(/delay/);
+    expect(() => evaluateAnimation({ ...animation, repeat: 0 }, 0)).toThrow(/repeat/);
+  });
+
   it("rejects invalid durations, times and easing names", () => {
     expect(() => evaluateAnimation({ ...animation, duration: 0 }, 1)).toThrow(/positive finite/);
     expect(() => evaluateAnimation(animation, Number.NaN)).toThrow(/finite number/);
