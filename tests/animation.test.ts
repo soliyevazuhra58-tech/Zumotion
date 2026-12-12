@@ -41,10 +41,11 @@ describe("Zumotion animation engine", () => {
     const controlled: AnimationNode = { ...animation, delay: 0.5, repeat: 2, direction: "alternate" };
     expect(evaluateAnimation(controlled, 0.25).x).toBe(0);
     expect(evaluateAnimation(controlled, 1).x).toBe(25);
-    expect(evaluateAnimation(controlled, 2).x).toBe(100);
+    expect(evaluateAnimation(controlled, 2).x).toBe(75);
     expect(evaluateAnimation(controlled, 2.5).x).toBe(100);
-    expect(evaluateAnimation(controlled, 3).x).toBe(50);
-    expect(evaluateAnimation(controlled, 4).x).toBe(0);
+    expect(evaluateAnimation(controlled, 3).x).toBe(75);
+    expect(evaluateAnimation(controlled, 4).x).toBe(25);
+    expect(evaluateAnimation(controlled, 4.5).x).toBe(0);
   });
 
   it("supports reverse and infinite repeat modes", () => {
