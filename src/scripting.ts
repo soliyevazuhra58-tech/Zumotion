@@ -65,8 +65,9 @@ class ScriptParser {
       }
       this.need("}"); return { kind: "keyframes", name, frames };
     }
-    if (this.peek().kind === "id" && this.t[this.i + 1]?.value === "=") { const name = this.take().value; this.need("="); const value = this.expression(); this.eat(";"); return { kind: "assign", name, value }; }
-    const value = this.expression(); this.eat(";"); return { kind: "expression", value };
+    const value = this.expression();
+    if (this.eat("=")) { const assigned = this.expression(); this.eat(";"); return { kind: "assignTarget", target: value, value: assigned }; }
+    this.eat(";"); return { kind: "expression", value };
   }
   private expression(min = 0): Expr {
     let left: Expr;
@@ -135,6 +136,13 @@ function execute(body: Stmt[], scope: Scope, context: RuntimeContext): any {
       case "empty": break;
       case "declare": scope.define(stmt.name, evaluate(stmt.value, scope), stmt.constant); break;
       case "assign": scope.set(stmt.name, evaluate(stmt.value, scope)); break;
+      case "assignTarget": {
+        const value = evaluate(stmt.value, scope);
+        if (stmt.target.type === "name") scope.set(stmt.target.name, value);
+        else if (stmt.target.type === "member") { const object = evaluate(stmt.target.object, scope); const key = evaluate(stmt.target.key, scope); if (object == null) throw new Error("Cannot assign a property of null."); object[key] = value; }
+        else throw new Error("Invalid assignment target.");
+        break;
+      }
       case "expression": evaluate(stmt.value, scope); break;
       case "return": throw new ReturnSignal(stmt.value ? evaluate(stmt.value, scope) : null);
       case "break": throw new BreakSignal();
