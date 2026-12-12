@@ -15,10 +15,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - name: Inspect dependency vulnerabilities
-        run: |
-          npm audit --json > audit-report.json || true
-          node -e "const a=require('./audit-report.json'); for (const [name,v] of Object.entries(a.vulnerabilities || {})) console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x === 'string' ? x : {name:x.name,title:x.title,range:x.range,url:x.url})}))"
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
