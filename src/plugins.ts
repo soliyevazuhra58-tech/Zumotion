@@ -15,10 +15,10 @@ function validatePlugin(plugin: ZumotionPlugin): void {
   if (!plugin.name.trim()) throw new Error("Plugin name cannot be empty.");
   if (!/^\d+\.\d+\.\d+$/.test(plugin.version)) throw new Error(`Plugin "${plugin.name}" must use a semantic version (for example 1.0.0).`);
   for (const [name, easing] of Object.entries(plugin.easings ?? {})) {
-    if (!/^[a-z][a-z0-9-]*$/.test(name) || typeof easing !== "function") throw new Error(`Invalid easing "${name}" in plugin "${plugin.name}".`);
+    if (!/^[a-z][A-Za-z0-9-]*$/.test(name) || typeof easing !== "function") throw new Error(`Invalid easing "${name}" in plugin "${plugin.name}".`);
   }
   for (const [name, preset] of Object.entries(plugin.presets ?? {})) {
-    if (!/^[a-z][a-z0-9-]*$/.test(name) || typeof preset !== "function") throw new Error(`Invalid animation preset "${name}" in plugin "${plugin.name}".`);
+    if (!/^[a-z][A-Za-z0-9-]*$/.test(name) || typeof preset !== "function") throw new Error(`Invalid animation preset "${name}" in plugin "${plugin.name}".`);
   }
 }
 export function registerPlugin(plugin: ZumotionPlugin): void {
