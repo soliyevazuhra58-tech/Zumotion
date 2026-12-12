@@ -5,17 +5,9 @@ export type Value =
   | { kind: "color"; value: string }
   | { kind: "identifier"; value: string };
 
-export interface PropertyNode {
-  type: "Property";
-  name: string;
-  value: Value;
-}
-
-export interface AnimationNode {
-  type: "Animation";
-  properties: PropertyNode[];
-}
-
+export interface PropertyNode { type: "Property"; name: string; value: Value; }
+export interface AnimationTrackNode { type: "AnimationTrack"; property: string; from: Value; to: Value; }
+export interface AnimationNode { type: "Animation"; tracks: AnimationTrackNode[]; duration: number; easing: string; }
 export interface ElementNode {
   type: "Element";
   elementType: "text" | "shape" | "image" | "video" | "audio";
@@ -25,19 +17,6 @@ export interface ElementNode {
   properties: PropertyNode[];
   animations: AnimationNode[];
 }
-
-export interface SceneNode {
-  type: "Scene";
-  name: string;
-  elements: ElementNode[];
-}
-
-export interface ProjectNode {
-  type: "Project";
-  name: string;
-  settings: PropertyNode[];
-  scenes: SceneNode[];
-  exports: PropertyNode[];
-}
-
+export interface SceneNode { type: "Scene"; name: string; elements: ElementNode[]; }
+export interface ProjectNode { type: "Project"; name: string; settings: PropertyNode[]; scenes: SceneNode[]; exports: PropertyNode[]; }
 export type ASTNode = ProjectNode;
