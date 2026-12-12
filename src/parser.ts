@@ -1,4 +1,4 @@
-import { AnimationNode, AnimationTrackNode, ElementNode, KeyframeNode, ProjectNode, PropertyNode, SceneNode, Value } from "./ast.js";
+import { AnimationNode, AnimationTrackNode, AudioNode, ElementNode, KeyframeNode, ProjectNode, PropertyNode, SceneNode, Value } from "./ast.js";
 import { Token, ZumotionSyntaxError } from "./token.js";
 
 class Parser {
@@ -9,12 +9,26 @@ class Parser {
     this.consumeKeyword("project");
     const name = this.consume("string", "Expected a project name.");
     const settings = this.parsePropertyBlockAfterKeyword("settings");
+    const audio: AudioNode[] = [];
+    while (this.checkKeyword("audio")) audio.push(this.parseAudio());
     const scenes: SceneNode[] = [];
     while (this.checkKeyword("scene")) scenes.push(this.parseScene());
     const exports = this.parsePropertyBlockAfterKeyword("export");
     this.consume("eof", "Unexpected content after export block.");
     if (!scenes.length) this.error("A project must contain at least one scene.");
-    return { type: "Project", name: name.value, settings, scenes, exports };
+    return { type: "Project", name: name.value, settings, audio, scenes, exports };
+  }
+
+  private parseAudio(): AudioNode {
+    this.consumeKeyword("audio");
+    const source = this.consume("string", "Expected a quoted audio file path.").value;
+    this.consumeKeyword("as");
+    const name = this.consume("identifier", "Expected an audio track name after as.").value;
+    this.consume("leftBrace", 'Expected "{" to start audio track properties.');
+    const properties: PropertyNode[] = [];
+    while (!this.check("rightBrace") && !this.check("eof")) properties.push(this.parseProperty());
+    this.consume("rightBrace", 'Expected "}" to close audio track.');
+    return { type: "Audio", source, name, properties };
   }
 
   private parseScene(): SceneNode {
