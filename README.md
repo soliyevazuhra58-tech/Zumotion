@@ -6,7 +6,7 @@
 
 ## Project status
 
-Zumotion is in early development. Version **0.4.0** includes a lexer, parser, semantic validation, an animation engine, an SVG scene renderer and an FFmpeg-based video export pipeline.
+Zumotion is in early development. The current development build includes a lexer, parser, semantic validation, an animation engine, camera and visual effects, project audio tracks, an SVG scene renderer and an FFmpeg-based video export pipeline.
 
 ## Example
 
@@ -197,3 +197,56 @@ scene "Camera Shot" {
 ```
 
 Supported element effects: `blur`, `brightness`, `contrast`, `saturation`, `shadowBlur`, `shadowX`, `shadowY` and `shadowColor`. Camera properties: `x`, `y`, `zoom` and `rotation`.
+
+
+## Audio engine
+
+Add project-level audio tracks between `settings` and the scene blocks. Zumotion mixes these tracks into MP4 and WebM exports:
+
+```zumotion
+project "Audio Demo"
+
+settings {
+  width: 1920
+  height: 1080
+  fps: 60
+  duration: 8s
+  background: "#101014"
+}
+
+audio "music.mp3" as soundtrack {
+  start: 0s
+  duration: 8s
+  volume: 0.7
+  fadeIn: 1s
+  fadeOut: 2s
+}
+
+audio "whoosh.wav" as transition {
+  start: 2s
+  volume: 0.9
+  fadeIn: 0.2s
+}
+
+scene "Main" {
+  text "Zumotion" as title {
+    position: center
+    size: 100
+  }
+}
+
+export {
+  format: "mp4"
+  output: "audio-demo.mp4"
+}
+```
+
+Audio controls:
+
+- `start`: offset in the exported video (default: `0s`).
+- `duration`: playback length (defaults to the remaining project duration).
+- `volume`: linear volume from `0` (muted) to `1` (original level).
+- `fadeIn` / `fadeOut`: fade lengths in seconds.
+- Multiple tracks are mixed together automatically.
+- MP4 audio uses AAC; WebM audio uses Opus. GIF exports omit audio because GIF has no audio channel.
+- FFmpeg must be installed and available on `PATH`; audio files are resolved relative to the command's working directory.
