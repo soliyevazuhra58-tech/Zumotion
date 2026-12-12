@@ -9,7 +9,7 @@ export class ZumotionSemanticError extends Error {
 
 const settingNames = new Set(["width", "height", "fps", "duration", "background"]);
 const exportNames = new Set(["format", "output", "quality"]);
-const commonProperties = new Set(["x", "y", "width", "height", "position", "opacity", "rotation", "scale", "color", "zIndex", "radius", "blur", "brightness", "contrast", "saturation", "shadowBlur", "shadowX", "shadowY", "shadowColor"]);
+const commonProperties = new Set(["x", "y", "width", "height", "position", "opacity", "rotation", "scale", "color", "zIndex", "radius", "blur", "brightness", "contrast", "saturation", "shadowBlur", "shadowX", "shadowY", "shadowColor", "fill", "stroke", "strokeWidth", "clipRadius", "letterSpacing", "lineHeight", "preserveAspectRatio"]);
 const textProperties = new Set([...commonProperties, "font", "size", "weight", "align", "lineHeight", "letterSpacing"]);
 const easings = new Set(["linear", "ease", "ease-in", "ease-out", "ease-in-out", "back-out", "bounce-out", "elastic-out"]);
 
@@ -94,7 +94,7 @@ export function validate(project: ProjectNode): string[] {
       checkDuplicates(element.properties.map((p) => p.name), `property on element "${element.name}"`, errors);
       for (const property of element.properties) {
         if (!allowed.has(property.name)) errors.push(`Unknown property "${property.name}" on ${element.elementType} element "${element.name}".`);
-        if (["blur", "shadowBlur", "brightness", "contrast", "saturation"].includes(property.name) && property.value.kind === "number" && property.value.value < 0) errors.push(`Property "${property.name}" cannot be negative.`);
+        if (["blur", "shadowBlur", "brightness", "contrast", "saturation", "strokeWidth", "clipRadius", "letterSpacing"].includes(property.name) && property.value.kind === "number" && property.value.value < 0) errors.push(`Property "${property.name}" cannot be negative.`);
       }
       for (const animation of element.animations) {
         if (!Number.isFinite(animation.duration) || animation.duration <= 0) errors.push(`Animation on "${element.name}" must have a positive duration.`);
