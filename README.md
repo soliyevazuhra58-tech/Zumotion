@@ -6,7 +6,7 @@
 
 ## Project status
 
-Zumotion is in early development. The current development build includes a lexer, parser, semantic validation, an animation engine, camera and visual effects, project audio tracks, an SVG scene renderer and an FFmpeg-based video export pipeline.
+Zumotion is an actively developed motion-graphics language and toolchain. The repository currently includes a lexer, parser, semantic validation, animation engine, camera and visual effects, audio tracks, SVG scene rendering, FFmpeg-based video export, a Preview Studio, and a JavaScript/TypeScript plugin API. APIs and language features may still evolve before the stable 1.0 release.
 
 ## Example
 
@@ -66,17 +66,10 @@ node dist/cli.js examples/hello.zum
 
 ## Current limitations
 
-The compiler validates syntax and selected semantic rules but does not render frames or export media. Timeline scheduling, frame evaluation and rendering are planned next.
-
-## Roadmap
-
-- [x] Lexer and source locations
-- [x] Parser and AST
-- [x] CLI syntax inspection
-- [x] Semantic validation
-- [x] Animation track syntax
-- [ ] Timeline and frame evaluation
-- [ ] Renderer and video export
+- Video export requires FFmpeg installed and available on `PATH`.
+- The renderer currently produces SVG frames; external assets are referenced by path or URL and are not bundled automatically.
+- The Preview Studio is a development interface and is not yet a hosted cloud editor.
+- Plugin code runs in the host JavaScript/TypeScript environment; untrusted plugin code embedded in `.zum` files is not executed.
 
 ## License
 
