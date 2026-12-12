@@ -32,8 +32,8 @@ describe("Zumotion lexer", () => {
     expect(tokens.map((token) => token.type)).toContain("number");
     expect(tokens.at(-1)?.type).toBe("eof");
   });
-  it("recognizes animation arrows", () => {
-    expect(tokenize("opacity: 0 to 1").map((token) => token.type)).toContain("arrow");
+  it("recognizes the animation separator keyword", () => {
+    expect(tokenize("opacity: 0 to 1").map((token) => token.value)).toContain("to");
   });
   it("reports unterminated strings with a source location", () => {
     expect(() => tokenize('project "broken')).toThrow(/Unterminated string/);
@@ -56,8 +56,8 @@ settings { width: 100 height: 100 fps: 30 duration: 2s }
 export { format: "mp4" }`;
     expect(() => compile(noScene)).toThrow(/at least one scene/);
   });
-  it("rejects animation declarations without an arrow", () => {
-    expect(() => compile(source.replace("opacity: 0 to 1", "opacity: 0"))).toThrow(/Expected "->"/);
+  it("rejects animation declarations without the to keyword", () => {
+    expect(() => compile(source.replace("opacity: 0 to 1", "opacity: 0 from 1"))).toThrow(/Expected "to"/);
   });
   it("reports semantic problems", () => {
     const invalid = source.replace("width: 1920", "width: -1").replace("ease-out", "super-fast");
