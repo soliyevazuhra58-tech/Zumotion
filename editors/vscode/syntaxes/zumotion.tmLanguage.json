@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Zumotion",
+  "scopeName": "source.zum",
+  "fileTypes": [
+    "zum"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#colors"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "name": "keyword.control.zum",
+      "match": "\\b(project|settings|scene|export|audio|text|shape|image|video|animate|keyframe|camera|let|const|fn|function|component|if|else|for|in|while|return|break|continue|on|emit|true|false|null|and|or|not)\\b"
+    },
+    {
+      "name": "keyword.operator.zum",
+      "match": "\\b(to|from)\\b|==|!=|<=|>=|[+*/%=<>!-]"
+    },
+    {
+      "name": "entity.name.function.zum",
+      "match": "\\b(?<=fn\\s)[A-Za-z_][A-Za-z0-9_]*"
+    },
+    {
+      "name": "entity.name.type.component.zum",
+      "match": "\\b(?<=component\\s)[A-Za-z_][A-Za-z0-9_]*"
+    },
+    {
+      "name": "constant.language.zum",
+      "match": "\\b(center|infinite|linear|ease|ease-in|ease-out|ease-in-out|back-out|bounce-out|elastic-out)\\b"
+    },
+    {
+      "name": "support.type.property-name.zum",
+      "match": "\\b(width|height|fps|duration|background|opacity|position|rotation|scale|color|font|size|weight|x|y|fill|stroke|easing|delay|repeat|direction)\\b"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.zum",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.zum",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.zum",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "colors": {
+      "name": "constant.other.color.zum",
+      "match": "#[0-9a-fA-F]{3,8}\\b"
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.duration.zum",
+          "match": "\\b\\d+(?:\\.\\d+)?s\\b"
+        },
+        {
+          "name": "constant.numeric.zum",
+          "match": "\\b\\d+(?:\\.\\d+)?\\b"
+        }
+      ]
+    }
+  }
+}
