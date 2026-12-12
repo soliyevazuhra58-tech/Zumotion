@@ -69,7 +69,7 @@ describe("SVG scene renderer", () => {
       'text "Studio" as label { font: "Inter" weight: "700" size: 48 letterSpacing: 2 lineHeight: 1.3 }',
       '}',
       'export { format: "png" }',
-    ].join("\\n"));
+    ].join("\n"));
     const svg = renderSceneSvg(graphics);
     expect(svg).toContain('<linearGradient id="gradient-panel"');
     expect(svg).toContain('fill="url(#gradient-panel)"');
