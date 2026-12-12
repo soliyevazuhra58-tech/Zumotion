@@ -34,9 +34,15 @@ class Parser {
     }
     this.consume("leftBrace", 'Expected "{" after scene name and optional timing.');
     const elements: ElementNode[] = [];
-    while (!this.check("rightBrace") && !this.check("eof")) elements.push(this.parseElement());
+    let camera: PropertyNode[] | undefined;
+    while (!this.check("rightBrace") && !this.check("eof")) {
+      if (this.checkKeyword("camera")) {
+        if (camera) this.error('A scene can only have one "camera" block.');
+        camera = this.parsePropertyBlockAfterKeyword("camera");
+      } else elements.push(this.parseElement());
+    }
     this.consume("rightBrace", 'Expected "}" to close scene.');
-    return { type: "Scene", name: name.value, elements, start, duration };
+    return { type: "Scene", name: name.value, elements, camera, start, duration };
   }
 
   private parseElement(): ElementNode {
